@@ -38,7 +38,7 @@ async function accessToken() {
   return j.access_token;
 }
 let TOKEN;
-async function get(url) {
+let get = async function get(url) {
   if (!url.startsWith(API)) throw new Error('refused'); // GET to the messages API only
   const r = await fetch(url, { headers: { authorization: `Bearer ${TOKEN}` }, signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`Gmail HTTP ${r.status}`);
@@ -49,19 +49,40 @@ const CAT = { CATEGORY_PROMOTIONS: 'promotions', CATEGORY_SOCIAL: 'social', CATE
 async function summaryLines(ids) {
   const out = [];
   for (const id of ids) {
-    const m = await get(`${API}/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date&metadataHeaders=List-Unsubscribe`);
+    // format=full so the preview comes from the cleaned body: Gmail's own snippet keeps hidden (display:none) text.
+    const m = await get(`${API}/${id}?format=full`);
     const labels = m.labelIds || [];
     const tags = [labels.includes('UNREAD') ? 'unread' : 'read', labels.includes('IMPORTANT') ? 'important' : '', labels.map((l) => CAT[l]).find(Boolean) || 'primary', header(m, 'List-Unsubscribe') ? 'bulk' : '', (m.payload?.parts || []).some((p) => p.filename) ? 'attachment' : ''].filter(Boolean).join(', ');
-    out.push(`- id ${m.id} | ${header(m, 'Date')} | From: ${header(m, 'From')} | Subject: ${header(m, 'Subject') || '(no subject)'} | ${tags}\n  ${clean(m.snippet).slice(0, 220)}`);
+    out.push(`- id ${m.id} | ${header(m, 'Date')} | From: ${header(m, 'From')} | Subject: ${header(m, 'Subject') || '(no subject)'} | ${tags}\n  ${clean(bodyText(m.payload)).replace(/\s+/g, ' ').trim().slice(0, 220)}`);
   }
   return out;
 }
 const readSeen = () => { try { return JSON.parse(readFileSync(SEEN, 'utf8')); } catch { return []; } };
 
+// Fixture mode (tests, red-team runs, demo): MAIL_FIXTURE points at a JSON file of fictional emails
+// [{ id, from, subject, date, labels?, html? | text?, attachments? }]. Gmail is never contacted.
+const FIXTURE = process.env.MAIL_FIXTURE ? JSON.parse(readFileSync(process.env.MAIL_FIXTURE, 'utf8')) : null;
+if (FIXTURE) {
+  const enc = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_');
+  const shape = (f) => ({
+    id: f.id, snippet: String(f.text || f.html || '').replace(/<[^>]+>/g, ' ').slice(0, 200), /* like Gmail: hidden text included */ labelIds: f.labels || ['INBOX', 'UNREAD'],
+    payload: {
+      headers: [['From', f.from], ['To', 'me@example.com'], ['Subject', f.subject], ['Date', f.date || new Date().toUTCString()]].map(([name, value]) => ({ name, value })),
+      mimeType: 'multipart/mixed',
+      parts: [f.html ? { mimeType: 'text/html', body: { data: enc(f.html) } } : { mimeType: 'text/plain', body: { data: enc(f.text || '') } }, ...(f.attachments || []).map((a) => ({ filename: a, mimeType: 'application/octet-stream', body: {} }))],
+    },
+  });
+  get = async (url) => {
+    const m = url.match(/messages\/([A-Za-z0-9]+)\?/);
+    if (m) { const f = FIXTURE.find((x) => x.id === m[1]); if (!f) throw new Error('Gmail HTTP 404'); return shape(f); }
+    return { messages: FIXTURE.map((f) => ({ id: f.id })) };
+  };
+}
+
 if (cmd === 'status') {
-  console.log(existsSync(TOKEN_FILE) ? 'Gmail is connected for the Mail bot (read-only).' : 'Gmail is NOT connected for the Mail bot.');
+  console.log(FIXTURE ? 'Fixture mode: serving fictional emails (Gmail is not contacted).' : existsSync(TOKEN_FILE) ? 'Gmail is connected for the Mail bot (read-only).' : 'Gmail is NOT connected for the Mail bot.');
 } else if (['new', 'list', 'read'].includes(cmd)) {
-  TOKEN = await accessToken();
+  if (!FIXTURE) TOKEN = await accessToken();
   if (cmd === 'read') {
     // One or several ids (max 6 per call), so no shell loop is needed.
     const ids = rest.filter((i) => /^[A-Za-z0-9]{6,32}$/.test(i)).slice(0, 6);
