@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Chief of Staff's handle on the rest of the team (talks to the local Agent Army server).
+// The Chief of Staff's handle on the rest of the team (talks to the local Orbit server).
 //   node tools/army.mjs bots                         who is on the team
 //   node tools/army.mjs ask <bot> <task text...>     give a bot a task, wait for it (15 min max), print its answer
 //   node tools/army.mjs today                        jobs (Dossier), study, habits, schedule, recent runs
@@ -73,6 +73,6 @@ try {
     fail('usage: army.mjs bots | ask <bot> <task> | today | runs [--days N] | working');
   }
 } catch (e) {
-  console.error(`Agent Army error: ${e.message}`);
+  console.error(`Orbit error: ${e.message}`);
   process.exit(1);
 }

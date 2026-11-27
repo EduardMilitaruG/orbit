@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Army</title>
+<title>Orbit</title>
 <style>
 :root{
   --bg:#141416; --side:#1b1b1e; --panel:#232326; --panel2:#2b2b2f; --line:#2f2f34; --line2:#3a3a40;
@@ -280,7 +280,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13.5px}
 <div class="app">
   <aside id="side">
     <div class="side-top">
-      <span class="brand">Agent Army</span>
+      <span class="brand">Orbit</span>
       <button class="icon-btn" id="newMission" title="New mission"></button>
     </div>
     <label class="search"><span id="searchIco"></span><input id="search" placeholder="Search"></label>
@@ -1047,7 +1047,7 @@ async function deleteBotUI() {
 }
 
 // ---------- inbox ----------
-const KIND = { draft: 'Draft to review', followup: 'Follow-up', linkedin: 'LinkedIn', push: 'Ready to push', question: 'Waiting for you', failed: 'Failed run' };
+const KIND = { draft: 'Draft to review', followup: 'Follow-up', linkedin: 'LinkedIn', push: 'Ready to push', question: 'Waiting for you', failed: 'Failed run', mail: 'Urgent email' };
 async function loadInboxCount() { try { S.inbox = await api('/api/inbox'); S.inboxCount = S.inbox.length; renderList(); } catch { /* ignore */ } }
 async function openInbox() {
   setView({ type: 'inbox' }); $('foot').hidden = true; renderHead();
@@ -1080,6 +1080,12 @@ async function openSettings() {
   setView({ type: 'settings' }); $('foot').hidden = true; renderHead();
   await loadSettings(); if (S.view.type === 'settings') renderSettings();
 }
+async function loadMailState() {
+  const el = $("mailState"); if (!el) return;
+  try { const m = await api("/api/settings/email");
+    el.innerHTML = m.connected ? `<span class="state done"><i></i>Connected (read-only)${m.since ? ` since ${new Date(m.since).toLocaleDateString()}` : ""}</span><button class="btn" id="mailDisconnect">Disconnect</button>` : `<span class="state err"><i></i>Not connected</span><button class="btn primary" id="mailConnect">Connect Gmail</button>`;
+  } catch { el.textContent = "Could not check."; }
+}
 function renderSettings() {
   const s = S.settings; const t = s.telegram;
   $('scroll').innerHTML = `<div class="mg ed">
@@ -1096,6 +1102,10 @@ function renderSettings() {
       <label class="tog"><input type="checkbox" data-tg="pushReplies" ${t.pushReplies ? 'checked' : ''}> Send bot replies to messages I sent from Telegram</label>
       <label class="tog"><input type="checkbox" data-tg="pushFailures" ${t.pushFailures ? 'checked' : ''}> Alert me when a scheduled run fails</label>
     </section>
+    <section><h3>Email (Mail bot)</h3>
+      <div class="muted sm">Lets the Mail bot read your Gmail to summarise and prioritise it. <b>Read-only</b>: Google only grants "read your email", so it cannot send, delete, archive or mark anything. You approve it once in your browser; the token stays on this PC.</div>
+      <div class="mg-row"><label>Gmail</label><div class="srow" id="mailState"><span class="dim sm">Checking…</span></div></div>
+    </section>
     <section><h3>Calendar</h3>
       <div class="muted sm">Lets the Chief see your agenda when planning (read-only). New events come as .ics files you double-click to add, so no bot can change your calendar. Google Calendar: Settings → your calendar → <b>Secret address in iCal format</b>. Outlook: Calendar settings → Shared calendars → <b>Publish a calendar</b> → ICS link.</div>
       <div class="mg-row"><label>iCal link</label><div class="srow"><input class="mg-in" id="calUrl" type="password" placeholder="${s.calendar.icsSet ? `Saved (${esc(s.calendar.icsHint)})` : 'https://calendar.google.com/calendar/ical/…/basic.ics'}" autocomplete="off"><button class="btn" id="calSave">Save</button>${s.calendar.icsSet ? '<button class="btn" id="calClear">Remove</button>' : ''}</div></div>
@@ -1106,6 +1116,7 @@ function renderSettings() {
       <label class="tog"><input type="checkbox" id="vSpeak" ${s.voice.speak ? 'checked' : ''}> Read bot replies aloud in the open chat</label>
     </section>
   </div>`;
+  loadMailState();
 }
 async function putSettings(patch, msg) {
   try { S.settings = await api('/api/settings', { method: 'PUT', body: patch }); if (msg) toast(msg); renderSettings(); } catch (x) { toast(x.message); }
@@ -1117,6 +1128,8 @@ $('scroll').addEventListener('click', async (e) => {
   if (t.closest('#tgTest')) { try { const r = await api('/api/settings/telegram/test', { method: 'POST' }); toast(`Connected to ${r.bot}${r.pairedChats ? ', test message sent' : ': now pair your chat'}`); } catch (x) { toast(x.message); } return; }
   if (t.closest('#tgNewCode')) { e.preventDefault(); return putSettings({ telegram: { newPairCode: true } }, 'New pairing code'); }
   const up = t.closest('[data-unpair]'); if (up) { e.preventDefault(); return putSettings({ telegram: { unpair: up.dataset.unpair } }, 'Chat unpaired'); }
+  if (t.closest('#mailConnect')) { try { await api('/api/settings/email/connect', { method: 'POST' }); toast('Google opened in your browser: approve read-only access, then come back.'); [5000, 15000, 30000, 60000].forEach((ms) => setTimeout(() => { if (S.view.type === 'settings') loadMailState(); }, ms)); } catch (x) { toast(x.message); } return; }
+  if (t.closest('#mailDisconnect')) { if (!confirm('Disconnect Gmail from the Mail bot? It will stop reading your email.')) return; await api('/api/settings/email/disconnect', { method: 'POST' }).catch(() => {}); toast('Gmail disconnected'); return loadMailState(); }
   if (t.closest('#calSave')) { const v = $('calUrl').value.trim(); if (!v) return toast('Paste your iCal link first.'); return putSettings({ calendar: { icsUrl: v } }, 'Calendar connected'); }
   if (t.closest('#calClear')) return putSettings({ calendar: { icsUrl: '' } }, 'Calendar removed');
 });

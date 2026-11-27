@@ -1,4 +1,4 @@
-' Agent Army launcher
+' Orbit launcher
 '   agent-army.vbs          -> start the server silently in the background (used at Windows startup)
 '   agent-army.vbs /open    -> make sure the server runs, then open the dashboard as an app window
 Option Explicit
@@ -41,6 +41,6 @@ If WScript.Arguments.Count > 0 Then
     Else
       sh.Run url, 1, False
     End If
-    If Not ok Then MsgBox "Agent Army server did not start. See data\server.log", 48, "Agent Army"
+    If Not ok Then MsgBox "Orbit server did not start. See data\server.log", 48, "Orbit"
   End If
 End If

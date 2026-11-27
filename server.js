@@ -1,4 +1,4 @@
-// Agent Army — local dashboard that runs a fleet of Claude Code workers.
+// Orbit — local dashboard that runs a fleet of Claude Code workers.
 // Every worker is a real `claude -p` (headless Claude Code) process, so it runs
 // on your Claude subscription login. Zero npm dependencies.
 
@@ -29,7 +29,11 @@ fs.mkdirSync(WORKSPACES, { recursive: true });
 
 // ---------- locate the Claude Code binary ----------
 function findClaude() {
-  if (process.env.CLAUDE_BIN) return { cmd: process.env.CLAUDE_BIN, shell: false };
+  if (process.env.CLAUDE_BIN) {
+    // A .js/.mjs file runs with this Node (used by the test suite's fake Claude).
+    if (/\.m?js$/i.test(process.env.CLAUDE_BIN)) return { cmd: process.execPath, pre: [process.env.CLAUDE_BIN], shell: false };
+    return { cmd: process.env.CLAUDE_BIN, shell: false };
+  }
   if (process.platform === 'win32') {
     const exe = path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
     if (fs.existsSync(exe)) return { cmd: exe, shell: false };
@@ -243,7 +247,7 @@ function run(a, prompt) {
   if (bot) args.push(...botArgs(bot));
   fs.mkdirSync(a.cwd, { recursive: true });
 
-  const child = spawn(CLAUDE.cmd, args, {
+  const child = spawn(CLAUDE.cmd, [...(CLAUDE.pre || []), ...args], {
     cwd: a.cwd,
     shell: CLAUDE.shell,
     windowsHide: true,
@@ -624,6 +628,22 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/settings' && req.method === 'PUT') {
       try { extras.updateSettings(await readBody(req)); return json(res, 200, extras.publicSettings()); } catch (e) { return json(res, 400, { error: e.message }); }
     }
+    // Email (Mail bot): read-only Gmail sign-in, run by you in your own browser.
+    if (p === '/api/settings/email' && req.method === 'GET') {
+      const tokenFile = path.join(DATA_DIR, 'secrets', 'gmail-read-token.json');
+      let since = null; try { since = JSON.parse(fs.readFileSync(tokenFile, 'utf8')).created || null; } catch { /* not connected */ }
+      return json(res, 200, { connected: fs.existsSync(tokenFile), since });
+    }
+    if (p === '/api/settings/email/connect' && req.method === 'POST') {
+      // Opens Google's consent page in your default browser; you approve "read your email" there.
+      const child = spawn(process.execPath, [path.join(ROOT, 'tools', 'mail-auth.mjs')], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true });
+      child.unref();
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/settings/email/disconnect' && req.method === 'POST') {
+      try { fs.unlinkSync(path.join(DATA_DIR, 'secrets', 'gmail-read-token.json')); } catch { /* already gone */ }
+      return json(res, 200, { ok: true, connected: false });
+    }
     if (p === '/api/settings/telegram/test' && req.method === 'POST') {
       try { return json(res, 200, await telegram.test()); } catch (e) { return json(res, 400, { error: e.message }); }
     }
@@ -675,12 +695,12 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE') { console.log(`Port ${PORT} already in use. Agent Army is probably already running.`); process.exit(0); }
+  if (e.code === 'EADDRINUSE') { console.log(`Port ${PORT} already in use. Orbit is probably already running.`); process.exit(0); }
   throw e;
 });
 server.listen(PORT, HOST, () => {
   console.log(`[${new Date().toLocaleString()}] started`);
-  console.log(`\n  Agent Army running at http://localhost:${PORT}`);
+  console.log(`\n  Orbit running at http://localhost:${PORT}`);
   console.log(`  Claude Code: ${CLAUDE.cmd}`);
   console.log(`  Max parallel workers: ${MAX_PARALLEL}  (set MAX_PARALLEL to change)\n`);
   telegram.start(); // idle until a bot token is set in Settings

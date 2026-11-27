@@ -15,3 +15,7 @@ launcher/agent-army.ico
 *.tmp
 *.log
 node_modules/
+
+# Test output
+test-results/
+playwright-report/

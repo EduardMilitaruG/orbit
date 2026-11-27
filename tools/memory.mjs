@@ -27,7 +27,7 @@ const read = () => (existsSync(FILE) ? readFileSync(FILE, 'utf8') : '# About me\
 if (cmd === 'note') {
   // A bot's own private notes (only that bot sees them): data/memory/bots/<bot>.md
   const bot = process.env.ARMY_BOT_ID;
-  if (!bot || !/^[a-z0-9-]+$/.test(bot)) { console.error('Notes only work inside an Agent Army bot.'); process.exit(2); }
+  if (!bot || !/^[a-z0-9-]+$/.test(bot)) { console.error('Notes only work inside an Orbit bot.'); process.exit(2); }
   const fact = rest.join(' ').replace(/\s+/g, ' ').trim();
   if (!fact || fact.length > 300) { console.error('usage: memory.mjs note "<one short note, max 300 characters>"'); process.exit(2); }
   for (const [re, what] of SENSITIVE) if (re.test(fact)) { console.error(`Not saved: this looks like ${what}.`); process.exit(3); }

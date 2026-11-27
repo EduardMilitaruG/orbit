@@ -18,7 +18,7 @@ $path.AddArc($size - $r - 1, $size - $r - 1, $r, $r, 0, 90); $path.AddArc(0, $si
 $g.FillPath([System.Drawing.Brushes]::White, $path)
 $font = New-Object System.Drawing.Font('Segoe UI', 150, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
 $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
-$g.DrawString('A', $font, [System.Drawing.Brushes]::Black, (New-Object System.Drawing.RectangleF 0, 8, $size, $size), $fmt)
+$g.DrawString('O', $font, [System.Drawing.Brushes]::Black, (New-Object System.Drawing.RectangleF 0, 8, $size, $size), $fmt)
 $g.Dispose()
 # write a PNG-compressed .ico (supported since Windows Vista)
 $ms = New-Object System.IO.MemoryStream; $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $png = $ms.ToArray()
@@ -41,8 +41,8 @@ function New-Shortcut($lnk, $extra, $desc) {
   Write-Host "Created $lnk"
 }
 $desktop = [Environment]::GetFolderPath('Desktop')
-$startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Agent Army.lnk'
-$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Agent Army (background).lnk'
-New-Shortcut (Join-Path $desktop 'Agent Army.lnk') '/open' 'Open the Agent Army dashboard'
-New-Shortcut $startMenu '/open' 'Open the Agent Army dashboard'
-New-Shortcut $startup '' 'Start the Agent Army server in the background at sign-in'
+$startMenu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Orbit.lnk'
+$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Orbit (background).lnk'
+New-Shortcut (Join-Path $desktop 'Orbit.lnk') '/open' 'Open the Orbit dashboard'
+New-Shortcut $startMenu '/open' 'Open the Orbit dashboard'
+New-Shortcut $startup '' 'Start the Orbit server in the background at sign-in'

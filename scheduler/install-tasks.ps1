@@ -36,7 +36,7 @@ foreach ($t in $tasks) {
              else { New-ScheduledTaskTrigger -Weekly -DaysOfWeek $t.days -At $at }
   $action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\wscript.exe" -Argument "`"$vbs`" $($t.id)" -WorkingDirectory $PSScriptRoot
   Register-ScheduledTask -TaskPath $folder -TaskName $t.id -Action $action -Trigger $trigger -Principal $principal -Settings $settings `
-    -Description "Agent Army: runs the '$($t.bot)' bot ($($t.prompt))" -Force | Out-Null
+    -Description "Orbit: runs the '$($t.bot)' bot ($($t.prompt))" -Force | Out-Null
   if ($paused) { Disable-ScheduledTask -TaskPath $folder -TaskName $t.id | Out-Null }
   Write-Host ("Registered {0}{1,-20} {2,-9} {3} {4}{5}" -f $folder, $t.id, $t.bot, ($t.days -join ','), $t.at, $(if ($paused) { ' (paused)' } else { '' }))
 }

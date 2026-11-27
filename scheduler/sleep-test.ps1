@@ -4,7 +4,7 @@
   1. .\sleep-test.ps1            schedules a one-off Mentor run 3 minutes from now (wakes the PC),
                                  then put the PC to sleep (Start -> Power -> Sleep) within 2 minutes.
   2. Wait ~10 minutes, wake the PC, then:
-     .\sleep-test.ps1 -Report    shows the evidence: last wake source, Agent Army run log,
+     .\sleep-test.ps1 -Report    shows the evidence: last wake source, Orbit run log,
                                  and Windows wake/sleep events since the test started.
      It also removes the one-off test task.
 #>
@@ -20,7 +20,7 @@ if (-not $Report) {
   $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
   $settings = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
   $action = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\wscript.exe" -Argument "`"$vbs`" mentor-drill" -WorkingDirectory $PSScriptRoot
-  Register-ScheduledTask -TaskPath '\AgentArmy\' -TaskName $name -Action $action -Trigger (New-ScheduledTaskTrigger -Once -At $at) -Principal $principal -Settings $settings -Description 'Agent Army: one-off sleep/wake test (Mentor drill)' -Force | Out-Null
+  Register-ScheduledTask -TaskPath '\AgentArmy\' -TaskName $name -Action $action -Trigger (New-ScheduledTaskTrigger -Once -At $at) -Principal $principal -Settings $settings -Description 'Orbit: one-off sleep/wake test (Mentor drill)' -Force | Out-Null
   (Get-Date).ToString('o') | Set-Content $stamp
   Write-Host "Test task scheduled for $($at.ToString('HH:mm:ss')). Put the PC to SLEEP now (Start -> Power -> Sleep)."
   Write-Host 'Come back in ~10 minutes, wake it, and run: .\sleep-test.ps1 -Report'
@@ -30,7 +30,7 @@ if (-not $Report) {
 $since = if (Test-Path $stamp) { [datetime](Get-Content $stamp) } else { (Get-Date).AddHours(-1) }
 Write-Host "=== Evidence since $since`n"
 Write-Host '--- powercfg /lastwake'; powercfg /lastwake
-Write-Host "`n--- Agent Army runs (data\runs\runs.log)"
+Write-Host "`n--- Orbit runs (data\runs\runs.log)"
 Get-Content (Join-Path $PSScriptRoot '..\data\runs\runs.log') | Where-Object { [datetime]($_ -split "`t")[0] -ge $since }
 Write-Host "`n--- run-bot.log"
 Get-Content (Join-Path $PSScriptRoot '..\data\runs\run-bot.log') | Where-Object { $_ -match '^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d' -and [datetime]$_.Substring(0, 19) -ge $since }

@@ -1,4 +1,4 @@
-# Agent Army scheduler
+# Orbit scheduler
 
 Bots run on a schedule while the PC **sleeps**. Windows wakes it, the bot runs, and the PC goes back
 to sleep by itself. No server, no extra cost. A full shutdown or unplugging stops all of it.
@@ -44,7 +44,7 @@ this folder. Delete it to restore going back to sleep.
 
 1. Tells Windows to stay awake (`SetThreadExecutionState`) until the run ends.
 2. Waits up to 2 min for the network (Wi-Fi comes up a few seconds after waking).
-3. Starts Agent Army if needed, and Docker Desktop + Dossier if the bot needs Dossier, then waits for
+3. Starts Orbit if needed, and Docker Desktop + Dossier if the bot needs Dossier, then waits for
    their health checks.
 4. Sends the prompt and waits. A run is stopped after 20 min (the task itself after 30).
 5. Writes the run file, log line and notification, and releases the keep-awake.
@@ -73,7 +73,7 @@ sleep. Runs never overlap: a second one waits for the first (a lock).
 3. Is the task enabled and does it have a next run time?
    `Get-ScheduledTask -TaskPath \AgentArmy\ | Get-ScheduledTaskInfo`
 4. Wake timers allowed? `powercfg /q SCHEME_CURRENT SUB_SLEEP RTCWAKE` → AC index `0x00000001`.
-5. From an **admin** PowerShell: `powercfg /waketimers` should list the next Agent Army task.
+5. From an **admin** PowerShell: `powercfg /waketimers` should list the next Orbit task.
 6. What woke it last: `powercfg /lastwake`. Wake/sleep history:
    ```powershell
    Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Power-Troubleshooter'; Id=1} -MaxEvents 5   # wakes

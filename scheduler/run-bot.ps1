@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
-  Runs one Agent Army bot unattended (used by the \AgentArmy\ scheduled tasks), then puts the PC
+  Runs one Orbit bot unattended (used by the \AgentArmy\ scheduled tasks), then puts the PC
   back to sleep if nobody is using it.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File run-bot.ps1 -Bot tutor -Prompt "Write today's drill"
   powershell -ExecutionPolicy Bypass -File run-bot.ps1 -Bot tutor -Prompt "..." -NoSleep   # manual test, never sleeps
 
-  Steps: keep awake -> wait for network -> start Agent Army (and Dossier if the bot needs it) ->
+  Steps: keep awake -> wait for network -> start Orbit (and Dossier if the bot needs it) ->
   send the prompt (prefixed with [scheduled]) -> wait (20 min max) -> write data\runs\<file>.md,
   append data\runs\runs.log, show a toast -> release keep-awake -> sleep if idle. Never shuts down.
 #>
@@ -139,11 +139,11 @@ try {
   # 1. Network (Wi-Fi/Ethernet come up a few seconds after waking).
   Wait-Until { [Net.NetworkInformation.NetworkInterface]::GetIsNetworkAvailable() -and [Net.Dns]::GetHostAddresses($NetworkProbeHost).Count -gt 0 } $NetworkWaitSec 'the network'
 
-  # 2. Agent Army.
+  # 2. Orbit.
   if (-not (Test-Url "$Base/api/bots")) {
-    Write-Line 'starting Agent Army'
+    Write-Line 'starting Orbit'
     Start-Process wscript.exe -ArgumentList "`"$(Join-Path $Root 'launcher\agent-army.vbs')`""
-    Wait-Until { Test-Url "$Base/api/bots" } 90 'Agent Army'
+    Wait-Until { Test-Url "$Base/api/bots" } 90 'Orbit'
   }
   $botInfo = (Invoke-Api GET '/api/bots') | Where-Object id -eq $Bot
   if (-not $botInfo) { throw "no bot with id '$Bot' in bots.json" }
@@ -199,7 +199,7 @@ try {
   $first = (($summary -split "`n") | Where-Object { $_.Trim() -and $_ -notmatch '^\s*[#|-]+\s*$' } | Select-Object -First 1)
   if (-not $first) { $first = $status }
   $first = ($first -replace '[*#`|]', '').Trim(); if ($first.Length -gt 180) { $first = $first.Substring(0, 177) + '...' }
-  Show-Toast ("Agent Army: $Bot " + $(if ($status -eq 'ok') { 'done' } else { 'FAILED' })) $first
+  Show-Toast ("Orbit: $Bot " + $(if ($status -eq 'ok') { 'done' } else { 'FAILED' })) $first
   Write-Line "end: $status in $dur s"
   [void][AgentArmy.Native]::SetThreadExecutionState($ES_CONTINUOUS)   # release keep-awake
   if ($haveLock) { $mutex.ReleaseMutex() }

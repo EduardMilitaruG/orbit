@@ -1,12 +1,19 @@
 {
-  "name": "agent-army",
+  "name": "orbit",
   "version": "0.1.0",
   "private": true,
-  "description": "Local dashboard that runs a fleet of Claude Code agents on your Claude subscription",
+  "description": "Orbit: a personal team of AI agents (portfolio showcase, all rights reserved)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test"
   },
   "license": "UNLICENSED",
-  "author": "Eduard Militaru"
+  "author": "Eduard Militaru",
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "vitest": "^3.2.4"
+  }
 }

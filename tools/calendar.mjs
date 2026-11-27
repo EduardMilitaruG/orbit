@@ -61,7 +61,7 @@ if (cmd === 'upcoming') {
   const start = new Date(`${date}T${time}:00`); const end = new Date(start.getTime() + Number(minutes) * 60000);
   const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = (s) => String(s).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Agent Army//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@agent-army`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, `SUMMARY:${esc(title)}`, where ? `LOCATION:${esc(where)}` : '', 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orbit//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@agent-army`, `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(start)}`, `DTEND:${fmt(end)}`, `SUMMARY:${esc(title)}`, where ? `LOCATION:${esc(where)}` : '', 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
   const dir = resolve(ROOT, 'data', 'calendar'); mkdirSync(dir, { recursive: true });
   const file = resolve(dir, `${date}-${title.replace(/[^\w-]+/g, '-').slice(0, 40)}.ics`);
   writeFileSync(file, ics + '\r\n');
