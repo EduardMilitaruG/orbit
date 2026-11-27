@@ -31,30 +31,23 @@ const recorder = (async () => { // one frame every 100 ms; a slow screenshot rep
   }
 })();
 const pause = (ms) => page.waitForTimeout(ms);
-const sidebar = (name) => page.locator('aside, nav, body').getByText(name, { exact: true }).first();
+const sidebar = (name) => page.locator('aside .row').filter({ hasText: name }).first();
+const typeAndSend = async (sel, text) => { const box = page.locator(sel); await box.click(); await box.pressSequentially(text, { delay: 45 }); await pause(350); await page.keyboard.press('Enter'); };
 
 await page.goto(base, { waitUntil: 'load' });
-await pause(2500);
-await page.mouse.wheel(0, 500); await pause(1500); await page.mouse.wheel(0, -500); await pause(800);
+await pause(2600);
+await page.mouse.move(700, 520); await page.mouse.wheel(0, 420); await pause(1800); await page.mouse.wheel(0, -420); await pause(700);
 
-await sidebar('Inbox').click(); await pause(2500);
+await typeAndSend('#homeInput', 'What should I do today?'); // home composer -> Chief of Staff
+await pause(7200);
 
-await sidebar('Chief of Staff').click(); await pause(1500);
-const box = page.getByPlaceholder(/Message Chief of Staff/);
-await box.click();
-await box.pressSequentially('What should I do today?', { delay: 45 });
-await pause(400); await page.keyboard.press('Enter');
-await pause(7000);
+await sidebar('Mail').click(); await pause(1100);
+await typeAndSend('#input', 'Triage my new emails');
+await pause(6600);
+await page.locator('.card .ch').last().click(); await pause(1400); // expand the steps line
 
-await sidebar('Mail').click(); await pause(1200);
-const mail = page.getByPlaceholder(/Message Mail/);
-await mail.click();
-await mail.pressSequentially('Triage my new emails', { delay: 45 });
-await pause(400); await page.keyboard.press('Enter');
-await pause(6500);
-
-await sidebar('Coach').click(); await pause(2500);
-await sidebar('Today').click(); await pause(2000);
+await sidebar('Settings').click(); await pause(2200);
+await sidebar('Today').click(); await pause(2400);
 
 recording = false; await recorder;
 await ctx.close(); await browser.close(); server.kill();

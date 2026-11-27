@@ -4,291 +4,398 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
 <style>
+/* Orbit: calm, chat-first. Dark grey, faint hairlines, one centered composer, answers without bubbles.
+   Colour lives in the agents' avatars and in state (amber = needs you, green = working, red = failed).
+   Motion, sound and haptics are opt-out (Settings > Feel); html.no-motion turns every animation off. */
 :root{
-  --bg:#141416; --side:#1b1b1e; --panel:#232326; --panel2:#2b2b2f; --line:#2f2f34; --line2:#3a3a40;
-  --text:#ededf0; --muted:#9a9aa3; --dim:#6b6b74; --user:#ececee; --userText:#16161a;
-  --green:#3ecf8e; --amber:#f5b544; --red:#f16063; --blue:#6aa8ff;
-  --font: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
-  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  --bg:#1f1f1f; --side:#181818; --raise:#262626; --raise2:#2e2e2e; --hover:#2a2a2a; --sunk:#1a1a1a;
+  --hair:rgba(252,252,252,.07); --hair2:rgba(252,252,252,.12); --hair3:rgba(252,252,252,.2);
+  --text:#e6e5e3; --sub:#a3a29f; --muted:#75746f; --white:#fcfcfc;
+  --hot:#f5a623; --green:#7fd4a8; --red:#f07171; --blue:#8ab4ff;
+  --font:'Geist','Segoe UI',system-ui,-apple-system,sans-serif; --mono:'Geist Mono',Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.3,1.4,.5,1);
+  /* legacy names still used inline by the script */
+  --amber:var(--hot); --dim:var(--muted); --line:var(--hair); --line2:var(--hair2); --panel:var(--raise); --panel2:var(--raise2);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;background:#0b0b0c;color:var(--text);font:14.5px/1.5 var(--font)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+::selection{background:rgba(252,252,252,.22)}
+*{scrollbar-width:thin;scrollbar-color:var(--raise2) transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:var(--blue)}
-.app{display:grid;grid-template-columns:300px 1fr;height:100vh;background:var(--bg)}
+a{color:var(--white);text-decoration-color:var(--hair3);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--hair3);outline-offset:2px;border-radius:8px}
+.app{display:grid;grid-template-columns:268px 1fr;height:100vh}
+
 /* ---------- sidebar ---------- */
-aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.side-top{display:flex;align-items:center;gap:8px;padding:16px 16px 10px}
-.side-top .brand{flex:1;font-weight:650;letter-spacing:-.01em}
-.icon-btn{width:30px;height:30px;border-radius:9px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:18px}
-.icon-btn:hover{background:var(--panel);color:var(--text)}
-.search{margin:0 12px 10px;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:12px;padding:8px 12px;color:var(--dim)}
-.search input{flex:1;background:transparent;border:0;outline:none;min-width:0}
-.list{flex:1;overflow:auto;padding:2px 8px 10px}
-.row{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:14px;cursor:pointer}
-.row:hover{background:#232327}
-.row.active{background:var(--panel2)}
+aside{background:var(--side);display:flex;flex-direction:column;min-height:0;padding:10px 10px 0}
+.side-top{display:flex;align-items:center;gap:8px;padding:4px 6px 10px 10px}
+.side-top .brand{flex:1;display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;color:var(--white)}
+.side-top .brand svg{width:22px;height:22px}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--sub);display:grid;place-items:center}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.search{margin:0 0 8px;display:flex;align-items:center;gap:8px;border-radius:10px;padding:7px 10px;color:var(--muted);transition:background-color .15s var(--ease)}
+.search:hover,.search:focus-within{background:var(--hover)}
+.search input{flex:1;background:transparent;border:0;outline:none;min-width:0;font-size:14px}
+.search input::placeholder{color:var(--muted)}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:1px;padding-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;min-height:38px;padding:6px 10px;border-radius:10px;cursor:pointer;color:var(--sub);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.row:hover{background:var(--hover);color:var(--text)}
+.row.active{background:var(--raise);color:var(--white)}
 .row .meta{flex:1;min-width:0}
-.row .top{display:flex;align-items:baseline;gap:8px}
-.row .nm{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .tm{font-size:12px;color:var(--dim);flex:none}
-.row .pv{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .pv.working{color:var(--green)}
-.row .pv.failed{color:var(--red)}
-.av{width:40px;height:40px;display:grid;place-items:center;flex:none;position:relative}
+.row .top{display:flex;align-items:center;gap:8px}
+.row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.row .tm{font-size:12px;color:var(--muted);flex:none}
+.row .pv{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.row .pv:empty{display:none}
+.row .pv.working{color:var(--green)}.row .pv.failed{color:var(--red)}
+.row.recent{min-height:32px;padding:4px 10px;font-size:13.5px}
+.row.recent .nm{font-size:13.5px}
+.sdot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--hot)}
+.sdot.work{background:var(--green);animation:breathe 1.6s var(--ease) infinite alternate}
+.sdot.err{background:var(--red)}
+@keyframes breathe{from{opacity:.35}to{opacity:1}}
+.sec{font-size:12px;color:var(--muted);padding:14px 10px 4px;display:flex;justify-content:space-between;align-items:center}
+.sec button{background:none;border:0;color:var(--muted);font-size:12px;padding:0}
+.sec button:hover{color:var(--text)}
+.side-foot{border-top:1px solid var(--hair);padding:8px 0 10px;display:grid;gap:1px}
+.side-foot .usage{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:6px 10px 0}
+.bar{height:3px;border-radius:3px;background:var(--raise2);overflow:hidden;margin:4px 10px 0}
+.bar>i{display:block;height:100%;background:var(--green);transition:width .4s var(--ease)}
+.kv{display:flex;justify-content:space-between;gap:8px}
+
+/* ---------- avatars (the user's own robots: the colour on screen) ---------- */
+.av{width:28px;height:28px;display:grid;place-items:center;flex:none;position:relative}
 .av svg{display:block}
-.av.sm{width:26px;height:26px}
-.av.lg{width:64px;height:64px}
+.av.sm{width:22px;height:22px}
+.av.lg{width:56px;height:56px}
+.av.ico{color:var(--sub)}
 .m{overflow:visible}
 .m-eyes,.m-check{transform-box:fill-box;transform-origin:center}
 .st-idle .m-eyes{animation:m-blink 7s ease-in-out infinite}
 .st-working .m-eyes{animation:m-scan 1.6s ease-in-out infinite}
-.st-done{animation:m-pop .45s ease-out 1}
-.st-done .m-check{animation:m-draw .35s ease-out 1}
+.st-done{animation:m-pop .45s var(--spring) 1}
+.st-done .m-check{animation:m-draw .35s var(--ease) 1}
 @keyframes m-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
 @keyframes m-scan{0%,100%{transform:translateX(-2.6px)}50%{transform:translateX(2.6px)}}
-@keyframes m-pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-@keyframes m-draw{from{transform:scale(.5)}to{transform:scale(1)}}
-/* Hover: the bot tilts and lifts a little and its eyes glance up; returns smoothly on leave. */
-.m-all,.m-look{transform-box:view-box;transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+@keyframes m-pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes m-draw{from{transform:scale(.4)}to{transform:scale(1)}}
+.m-all,.m-look{transform-box:view-box;transition:transform .28s var(--spring)}
 .m-all{transform-origin:32px 58px}
-.row:hover .m-all,.tile:hover .th .m-all,.deleg:hover .m-all,.head .av:hover .m-all,.intro .av:hover .m-all,.botlink:hover .m-all,.it:hover .m-all{transform:translateY(-1.5px) rotate(-6deg)}
-.row:hover .m-look,.tile:hover .th .m-look,.deleg:hover .m-look,.head .av:hover .m-look,.intro .av:hover .m-look,.botlink:hover .m-look,.it:hover .m-look{transform:translate(1.4px,-1.2px)}
+.row:hover .m-all,.li:hover .m-all,.chipbtn:hover .m-all,.deleg:hover .m-all,.head .av:hover .m-all,.intro .av:hover .m-all,.botlink:hover .m-all,.mg-card:hover .m-all,.shp:hover .m-all,.ans-hd:hover .m-all{transform:translateY(-1.5px) rotate(-7deg)}
+.row:hover .m-look,.li:hover .m-look,.chipbtn:hover .m-look,.deleg:hover .m-look,.head .av:hover .m-look,.botlink:hover .m-look,.mg-card:hover .m-look,.ans-hd:hover .m-look{transform:translate(1.4px,-1.2px)}
 .row.active .m-all{transform:none}
-/* Line icons: a small nudge on hover. */
-.av.ico svg,.icon-btn svg,.send svg{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-.row:hover .av.ico svg,.tile:hover .th .av.ico svg{transform:rotate(-12deg) scale(1.06)}
-.icon-btn:hover svg{transform:rotate(90deg)}
-.send:not(:disabled):hover svg{transform:translateY(-2px)}
-/* Sections: tiles and cards lift slightly. */
-.tile,.card,.deleg,.wcard{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
-.tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.28)}
-.deleg:hover,.card:hover{background:#28282c}
-.row{transition:background .15s ease}
-.lst .it{border-radius:8px;transition:background .15s ease}
-.lst .it[data-open]:hover{background:var(--panel2)}
-@media (prefers-reduced-motion:reduce){.m,.m *{animation:none!important;transition:none!important}.tile,.tile:hover{transform:none!important;transition:none!important}.av.ico svg,.icon-btn svg,.send svg{transition:none!important}}
-.av.ico{border-radius:12px;background:var(--panel2);color:var(--muted)}
-.av.ico.sm{border-radius:8px}
-.search svg,.icon-btn svg,.send svg{display:block}
-#searchIco{display:grid}
-.botlink svg{display:block}
-.av .busy{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--side);animation:pulse 1.4s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,207,142,.6)}70%{box-shadow:0 0 0 7px rgba(62,207,142,0)}100%{box-shadow:0 0 0 0 rgba(62,207,142,0)}}
-.sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:14px 10px 6px;display:flex;justify-content:space-between;align-items:center}
-.sec button{background:none;border:0;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
-.sec button:hover{color:var(--text)}
-.side-foot{border-top:1px solid var(--line);padding:10px 16px;font-size:12px;color:var(--muted);display:grid;gap:5px}
-.kv{display:flex;justify-content:space-between;gap:8px}
-.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--green);transition:width .3s}
-/* ---------- main ---------- */
+.av.ico svg{transition:transform .25s var(--spring)}
+.row:hover .av.ico svg{transform:rotate(-10deg) scale(1.06)}
+
+/* ---------- main + header ---------- */
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
-.head{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);min-height:62px}
-.head .title{font-weight:650;font-size:16px}
-.head .sub{font-size:12.5px;color:var(--muted)}
+.head{display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:56px}
+.head .title{font-weight:500;font-size:15px;color:var(--white);line-height:1.3}
+.head .sub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .head .grow{flex:1;min-width:0}
-.chip{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 10px;white-space:nowrap}
-.btn{border:1px solid var(--line2);background:transparent;border-radius:10px;padding:6px 12px;font-size:13px;color:var(--muted)}
-.btn:hover{color:var(--text);background:var(--panel)}
-.btn.primary{background:var(--user);color:var(--userText);border-color:var(--user);font-weight:600}
+.chip{font-size:12px;color:var(--sub);border:1px solid var(--hair2);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.btn{height:34px;border:1px solid var(--hair2);background:transparent;border-radius:17px;padding:0 14px;font-size:13px;color:var(--sub);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:hover{color:var(--text);background:var(--hover);border-color:var(--hair3)}
+.btn:active,.icon-btn:active,.chipbtn:active,.li:active,.row:active,.send:active{transform:scale(.97)}
+.btn.primary{background:var(--white);color:#111;border-color:var(--white);font-weight:500}
 .btn.primary:hover{background:#fff;color:#000}
 .btn.danger:hover{color:var(--red)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
 .menu{display:none}
 .scroll{flex:1;overflow:auto}
-/* thread */
-.thread{max-width:820px;margin:0 auto;padding:22px 20px 10px;display:flex;flex-direction:column;gap:10px}
-.divider{align-self:center;font-size:12px;color:var(--dim);padding:10px 0 2px}
-.bubble{max-width:82%;padding:9px 15px;border-radius:18px;word-wrap:break-word}
-.bubble.user{align-self:flex-end;background:var(--user);color:var(--userText);white-space:pre-wrap;border-bottom-right-radius:6px}
-.bubble.bot{align-self:flex-start;background:var(--panel);border-bottom-left-radius:6px}
-.bubble.bot p{margin:.35em 0}.bubble.bot p:first-child{margin-top:0}.bubble.bot p:last-child{margin-bottom:0}
-.bubble.bot pre{background:#18181b;border:1px solid var(--line);border-radius:10px;padding:10px;overflow:auto;font:12.5px/1.5 var(--mono)}
-.bubble.bot code{font:12.5px var(--mono);background:#18181b;padding:1px 5px;border-radius:5px}
-.bubble.bot pre code{background:none;padding:0}
-.bubble.bot h1,.bubble.bot h2,.bubble.bot h3{font-size:1.02em;margin:.7em 0 .3em}
-.bubble.bot ul,.bubble.bot ol{padding-left:1.25em;margin:.35em 0}
-.bubble.bot table{border-collapse:collapse;margin:.4em 0;font-size:13px;display:block;overflow:auto}
-.bubble.bot td,.bubble.bot th{border:1px solid var(--line2);padding:4px 8px;text-align:left}
-.card{align-self:flex-start;width:min(560px,92%);background:var(--panel);border-radius:16px;overflow:hidden}
-.card .ch{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;user-select:none}
-.card .ch .t{flex:1;font-weight:600;font-size:13.5px}
-.state{font-size:12px;border-radius:999px;padding:2px 9px;display:inline-flex;align-items:center;gap:6px}
-.state.done{background:rgba(62,207,142,.12);color:var(--green)}
-.state.work{background:rgba(245,181,68,.12);color:var(--amber)}
-.state.err{background:rgba(241,96,99,.12);color:var(--red)}
+
+/* ---------- thread: user in a soft bubble, agents as plain text ---------- */
+.thread{width:min(780px,100%);margin:0 auto;padding:8px 24px 18px;display:flex;flex-direction:column;gap:16px}
+.divider{align-self:center;font-size:12px;color:var(--muted);padding:8px 0 0}
+.bubble.user{align-self:flex-end;max-width:80%;background:var(--raise2);color:var(--white);padding:10px 16px;border-radius:22px;white-space:pre-wrap;word-wrap:break-word}
+.answer{display:grid;gap:6px;word-wrap:break-word}
+.ans-hd{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
+.ans-hd b{color:var(--white);font-weight:500}
+.answer .body p{margin:.45em 0}.answer .body p:first-child{margin-top:0}.answer .body p:last-child{margin-bottom:0}
+.answer .body pre{background:var(--sunk);border:1px solid var(--hair);border-radius:12px;padding:12px;overflow:auto;font:12.5px/1.55 var(--mono)}
+.answer .body code{font:12.5px var(--mono);background:var(--raise2);padding:1px 6px;border-radius:6px}
+.answer .body pre code{background:none;padding:0}
+.answer .body h3{font-size:15px;font-weight:600;color:var(--white);margin:.9em 0 .25em}
+.answer .body ul,.answer .body ol{padding-left:1.3em;margin:.4em 0}.answer .body li{margin:.18em 0}
+.answer .body li::marker{color:var(--muted)}
+.answer .body strong{color:var(--white);font-weight:600}
+.answer .body table{border-collapse:collapse;margin:.5em 0;font-size:13.5px;display:block;overflow:auto}
+.answer .body td,.answer .body th{border-bottom:1px solid var(--hair2);padding:6px 12px 6px 0;text-align:left}
+.acts{display:flex;gap:2px;margin-left:-8px;opacity:.75;transition:opacity .15s var(--ease)}
+.answer:hover .acts{opacity:1}
+.acts button{width:30px;height:30px;border:0;background:none;border-radius:8px;color:var(--muted);display:grid;place-items:center;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.acts button:hover{background:var(--hover);color:var(--text)}
+.acts button.ok{color:var(--green)}
+/* tool work: one quiet line that expands */
+.card{align-self:flex-start;max-width:100%}
+.card .ch{display:inline-flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer;user-select:none;color:var(--muted);font-size:13px;transition:color .15s var(--ease)}
+.card .ch:hover{color:var(--sub)}
+.card .ch .t{font-weight:400}
+.card .ch .chev{display:grid;transition:transform .2s var(--ease)}
+.card.open .ch .chev{transform:rotate(90deg)}
+.card .ch .peek{font:12px var(--mono);color:var(--muted);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ch .spin{width:12px;height:12px;border:1.5px solid var(--hair3);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{border-left:1px solid var(--hair2);margin:6px 0 2px 5px;padding:2px 0 2px 14px;display:grid;gap:4px}
+.step{display:flex;gap:8px;font-size:13px;color:var(--muted);align-items:baseline;min-width:0}
+.step .ck{width:12px;flex:none;color:var(--green)}.step .ck.x{color:var(--red)}.step .ck.w{color:var(--hot)}
+.step b{color:var(--sub);font-weight:500;flex:none}
+.step span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:12px var(--mono);color:var(--muted)}
+.step-detail{font:11.5px/1.5 var(--mono);color:var(--sub);background:var(--sunk);border:1px solid var(--hair);border-radius:10px;padding:8px 10px;margin:2px 0 6px 20px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.state{font-size:12px;border-radius:999px;padding:2px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.state.done{background:rgba(127,212,168,.12);color:var(--green)}
+.state.work{background:rgba(245,166,35,.13);color:var(--hot)}
+.state.err{background:rgba(240,113,113,.12);color:var(--red)}
 .state i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.steps{border-top:1px solid var(--line);padding:6px 14px 10px;display:grid;gap:3px}
-.step{display:flex;gap:8px;font-size:13px;color:var(--muted);align-items:baseline}
-.step .ck{width:14px;flex:none;color:var(--green)}.step .ck.x{color:var(--red)}.step .ck.w{color:var(--amber)}
-.step b{color:var(--text);font-weight:600;flex:none}
-.step span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--dim)}
-.step-detail{font:11.5px/1.45 var(--mono);color:#b9b9c0;background:#18181b;border-radius:8px;padding:8px;margin:2px 0 6px 22px;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.deleg{align-self:flex-start;width:min(560px,92%);background:var(--panel);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.deleg{align-self:flex-start;width:min(560px,100%);border:1px solid var(--hair2);border-radius:16px;padding:10px 12px;display:grid;gap:6px;transition:background-color .15s var(--ease)}
+.deleg:hover{background:var(--raise)}
 .deleg .dh{display:flex;align-items:center;gap:10px;font-size:13.5px}
-.deleg .dh b{flex:1}
+.deleg .dh b{flex:1;font-weight:500;color:var(--white)}
 .deleg .dt{font-size:13px;color:var(--muted);white-space:pre-wrap;max-height:120px;overflow:hidden}
-.notice{align-self:center;font-size:12.5px;color:var(--muted);background:#1d1d20;border-radius:999px;padding:5px 12px;max-width:90%;text-align:center}
-.notice.err{color:#f5a3a4;background:rgba(241,96,99,.08);border-radius:12px;white-space:pre-wrap;text-align:left}
-.botlink{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--panel2);border-radius:999px;padding:1px 10px;font-size:13px;color:var(--text);vertical-align:baseline}
-.botlink:hover{background:var(--line2)}
-.typing{align-self:flex-start;display:flex;gap:5px;padding:10px 14px;background:var(--panel);border-radius:18px}
-.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:b 1.2s infinite}
+.notice{align-self:center;font-size:12.5px;color:var(--sub);background:var(--raise);border-radius:999px;padding:5px 14px;max-width:90%;text-align:center}
+.notice.err{color:#f5b0b0;background:rgba(240,113,113,.08);border-radius:14px;white-space:pre-wrap;text-align:left}
+.botlink{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair2);background:transparent;border-radius:999px;padding:2px 11px 2px 5px;font-size:13px;color:var(--text);vertical-align:baseline;transition:background-color .15s var(--ease)}
+.botlink:hover{background:var(--hover)}
+.botlink svg{display:block}
+.typing{align-self:flex-start;display:flex;gap:5px;padding:8px 2px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--sub);animation:wave 1.2s var(--ease) infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.intro{align-self:center;text-align:center;max-width:520px;padding:30px 10px 10px;color:var(--muted)}
-.intro .av{margin:0 auto 12px}
-.intro h2{color:var(--text);margin:0 0 6px;font-size:20px}
+@keyframes wave{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+.intro{align-self:center;text-align:center;max-width:520px;padding:12vh 10px 10px;color:var(--muted)}
+.intro .av{margin:0 auto 14px}
+.intro h2{color:var(--white);margin:0 0 6px;font-size:24px;font-weight:500}
 .earlier{align-self:center}
-/* composer */
-.foot{padding:10px 20px 18px}
-.sugg{max-width:820px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}
-.sugg button{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
-.sugg button:hover{color:var(--text);background:var(--panel)}
-.composer{max-width:820px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:8px 8px 8px 16px}
-.composer:focus-within{border-color:#55555c}
-.composer textarea{flex:1;background:transparent;border:0;outline:none;resize:none;max-height:200px;padding:6px 0;min-height:24px}
-.composer textarea::placeholder{color:var(--dim)}
-.send{width:36px;height:36px;border-radius:50%;border:0;background:var(--user);color:var(--userText);display:grid;place-items:center;flex:none;font-size:16px}
-.send:disabled{background:var(--line2);color:var(--dim);cursor:default}
-.newchat-flag{max-width:820px;margin:0 auto 6px;font-size:12px;color:var(--amber)}
-/* today */
-.today{max-width:1060px;margin:0 auto;padding:26px 22px 40px}
-.today h1{font-size:26px;letter-spacing:-.02em;margin:0}
-.today .date{color:var(--muted);margin:2px 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.tile{background:var(--panel);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.tile.wide{grid-column:1/-1}
-.tile .th{display:flex;align-items:center;gap:10px}
-.tile .th h3{margin:0;font-size:14.5px;flex:1}
-.big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.big small{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
-.lst{display:grid;gap:4px;font-size:13.5px}
-.lst .it{display:flex;gap:8px;align-items:center;min-width:0}
-.lst .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lst .it .r{margin-left:auto;color:var(--dim);font-size:12px;flex:none}
-.muted{color:var(--muted)}.dim{color:var(--dim)}
-.dots{display:flex;gap:5px}
-.dots i{width:22px;height:8px;border-radius:4px;background:var(--line2)}
-.dots i.on{background:var(--green)}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.brief{font-size:13.5px}
-.brief p{margin:.3em 0}.brief ul,.brief ol{padding-left:1.2em;margin:.3em 0}.brief h1,.brief h2,.brief h3{font-size:1em;margin:.6em 0 .2em}
+
+/* ---------- composer ---------- */
+.foot{padding:0 24px 16px;display:flex;flex-direction:column;align-items:center}
+.foot>*{width:min(732px,100%)}
+.sugg{margin:0 0 10px;display:flex;gap:6px;flex-wrap:wrap}
+.sugg button{border:1px solid var(--hair);background:transparent;border-radius:999px;padding:6px 13px;font-size:13px;color:var(--sub);transition:background-color .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.sugg button:hover{color:var(--text);background:var(--hover);border-color:var(--hair2)}
+.composer{background:var(--raise);border:1px solid var(--hair);border-radius:28px;padding:10px 10px 10px 16px;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.composer:focus-within{border-color:var(--hair2);box-shadow:0 0 0 4px rgba(252,252,252,.03)}
+.composer textarea{display:block;width:100%;background:transparent;border:0;outline:none;resize:none;max-height:200px;padding:4px 2px 8px;min-height:28px}
+.composer textarea::placeholder{color:var(--muted)}
+.crow{display:flex;align-items:center;gap:4px}
+.crow .grow{flex:1}
+.send{width:36px;height:36px;border-radius:50%;border:0;background:var(--white);color:#111;display:grid;place-items:center;flex:none;transition:background-color .2s var(--ease),color .2s var(--ease),transform .15s var(--spring)}
+.send:disabled{background:var(--raise2);color:var(--muted);cursor:default;transform:none}
+.send.fired{animation:fire .35s var(--spring)}
+@keyframes fire{0%{transform:scale(1)}30%{transform:scale(.86)}100%{transform:scale(1)}}
+.fine{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+.newchat-flag{margin:0 0 8px;font-size:12.5px;color:var(--hot)}
+.cbtn.rec{color:var(--red);animation:pulse 1.4s infinite;border-radius:50%}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,113,113,.5)}70%{box-shadow:0 0 0 8px rgba(240,113,113,0)}100%{box-shadow:0 0 0 0 rgba(240,113,113,0)}}
+.composer.drop{border-color:var(--blue);background:#232a35}
+.attach-row{margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.att{display:inline-flex;align-items:center;gap:6px;background:var(--raise);border:1px solid var(--hair2);border-radius:12px;padding:4px 9px;font-size:12.5px;color:var(--text);text-decoration:none;max-width:260px}
+.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att button{background:none;border:0;color:var(--muted);font-size:15px;line-height:1;padding:0 2px}
+.bubble.user .atts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bubble.user .att{background:var(--raise)}
+.thumb{max-width:220px;max-height:160px;border-radius:12px;display:block}
+
+/* ---------- home ---------- */
+.today{display:flex;flex-direction:column;align-items:center;padding:4vh 24px 56px}
+.today h1{font-size:28px;font-weight:500;color:var(--white);letter-spacing:-.01em;margin:0;text-align:center;text-wrap:balance}
+.today .date{color:var(--sub);margin:6px 0 0;text-align:center}
+.today .composer{width:min(720px,100%);margin-top:24px}
+.who{height:34px;padding:0 8px 0 4px;border-radius:17px;border:1px solid var(--hair2);display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text);position:relative;transition:background-color .15s var(--ease)}
+.who:hover{background:var(--hover)}
+.who select{appearance:none;-webkit-appearance:none;background:transparent;border:0;outline:none;padding:0 16px 0 0;cursor:pointer;font-size:13px}
+.who select option{background:var(--raise);color:var(--text)}
+.who::after{content:'';position:absolute;right:10px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;max-width:760px}
+.chipbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px 0 8px;border-radius:19px;border:1px solid var(--hair);background:transparent;color:var(--sub);font-size:13.5px;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.chipbtn:hover{background:var(--hover);border-color:var(--hair2);color:var(--text)}
+.dash{width:min(1040px,100%);margin-top:34px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.colm{display:grid;gap:14px;min-width:0}
+.panel{background:var(--raise);border:1px solid var(--hair);border-radius:20px;padding:15px 16px 10px;min-width:0}
+.panel h2{font-size:13px;font-weight:500;color:var(--sub);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 .n{color:var(--muted);font-weight:400;margin-left:6px}
+.panel h2 button,.panel h2 a{background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:none}
+.panel h2 button:hover,.panel h2 a:hover{color:var(--text)}
+.panel .empty{color:var(--muted);font-size:13.5px;padding:6px 0 10px}
+.li{display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;text-align:left;width:calc(100% + 16px);background:none;border:0;color:inherit;transition:background-color .15s var(--ease)}
+.li:hover{background:var(--hover)}
+.li+.li{box-shadow:0 -1px 0 var(--hair)}
+.li:hover,.li:hover+.li{box-shadow:none}
+.li .grow{flex:1;min-width:0}
+.li .t{color:var(--white);font-weight:500;display:block;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .d{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tm{color:var(--muted);font-size:12.5px;flex:none;font-variant-numeric:tabular-nums}
+.li .x{opacity:0;transition:opacity .15s var(--ease)}
+.li:hover .x,.li:focus-within .x{opacity:1}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:10px;flex:none;white-space:nowrap}
+.tag.hot{background:rgba(245,166,35,.14);color:var(--hot)}
+.tag.soft{background:var(--raise2);color:var(--sub)}
+.tag.bad{background:rgba(240,113,113,.12);color:var(--red)}
+.brief{font-size:14px}
+.brief p{margin:.35em 0}.brief ul,.brief ol{padding-left:1.25em;margin:.35em 0}.brief li{margin:.25em 0}.brief li::marker{color:var(--muted)}
+.brief h3{font-size:14px;margin:.6em 0 .2em;color:var(--white)}
+.brief .more{max-height:240px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 0 6px}
+.tl{display:grid;padding:4px 0 4px}
+.tl .e{display:grid;grid-template-columns:48px 14px 1fr;gap:8px;align-items:start;font-size:13.5px;cursor:pointer}
+.tl .e time{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.tl .rail{position:relative;height:100%;min-height:36px}
+.tl .rail::before{content:'';position:absolute;left:6px;top:12px;bottom:-2px;width:1px;background:var(--hair2)}
+.tl .e:last-child .rail::before{display:none}
+.tl .rail i{position:absolute;left:2px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--raise2);border:1px solid var(--hair3)}
+.tl .done i{background:var(--sub);border-color:var(--sub)}
+.tl .fail i{background:var(--red);border-color:var(--red)}
+.tl .now i{background:var(--green);border-color:var(--green);animation:breathe 1.6s var(--ease) infinite alternate}
+.tl .next i{border-color:var(--hot)}
+.tl .w{color:var(--text);padding-bottom:10px;min-width:0}
+.tl .w span{color:var(--muted);display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk{display:grid;gap:13px;padding:6px 0 4px}
+.wk .rw{display:grid;gap:6px}
+.wk .k{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.wk .k b{color:var(--white);font-weight:500;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:3px;height:6px}
+.seg i{flex:1;border-radius:3px;background:var(--raise2);transition:background-color .4s var(--ease)}
+.seg i.on{background:var(--sub)}.seg i.hi{background:var(--white)}
+.legend{font-size:12px;color:var(--muted)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
+.quick .btn{height:30px;padding:0 11px;font-size:12.5px}
 .ok{color:var(--green)}.bad{color:var(--red)}
-/* missions */
-.mission{max-width:760px;margin:0 auto;padding:40px 20px}
-.mission textarea{width:100%;min-height:90px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;outline:none;resize:vertical}
-.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.mrow select,.mrow input{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:13px}
+.muted{color:var(--sub)}.dim{color:var(--muted)}
+
+/* ---------- missions, manage, inbox, settings ---------- */
+.mission{width:min(760px,100%);margin:0 auto;padding:40px 24px}
+.mission textarea{width:100%;min-height:100px;background:var(--raise);border:1px solid var(--hair);border-radius:20px;padding:14px 16px;outline:none;resize:vertical;color:var(--text)}
+.mission textarea:focus{border-color:var(--hair2)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.mrow select,.mrow input{height:34px;background:var(--raise);border:1px solid var(--hair2);border-radius:17px;padding:0 12px;font-size:13px;color:var(--text);outline:none}
 .workers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;align-self:stretch}
-.wcard{background:var(--panel);border-radius:12px;padding:8px 12px;cursor:pointer;font-size:13px}
-.wcard:hover{background:var(--panel2)}
-/* manage */
-.mg{max-width:980px;margin:0 auto;padding:24px 22px 40px;display:flex;flex-direction:column;gap:14px}
-.mg h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.wcard{background:var(--raise);border:1px solid var(--hair);border-radius:14px;padding:9px 12px;cursor:pointer;font-size:13px;transition:background-color .15s var(--ease)}
+.wcard:hover{background:var(--raise2)}
+.mg{width:min(980px,100%);margin:0 auto;padding:18px 24px 48px;display:flex;flex-direction:column;gap:14px}
+.mg h2{margin:0;font-size:22px;font-weight:500;color:var(--white)}
 .mg-top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;justify-content:space-between}
 .mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-.mg-card{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-radius:16px;padding:14px;cursor:pointer;transition:background .15s ease,transform .2s ease}
-.mg-card:hover{background:var(--panel2);transform:translateY(-1px)}
-.mg-card:hover .m-all{transform:translateY(-1.5px) rotate(-6deg)}
-.mg-card:hover .m-look{transform:translate(1.4px,-1.2px)}
-.mg-card.off{opacity:.6}
+.mg-card{display:flex;gap:12px;align-items:flex-start;background:var(--raise);border:1px solid var(--hair);border-radius:18px;padding:14px;cursor:pointer;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.mg-card:hover{background:var(--raise2);border-color:var(--hair2)}
+.mg-card.off{opacity:.55}
 .mg-card .meta{flex:1;min-width:0;display:grid;gap:2px}
 .mg-card .top{display:flex;gap:6px;align-items:center}
+.mg-card b{font-weight:500;color:var(--white)}
 .sm{font-size:12.5px}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ed section{background:var(--panel);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
-.ed section h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
-.ed-hero{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:16px;padding:16px}
+.ed section{background:var(--raise);border:1px solid var(--hair);border-radius:20px;padding:16px 18px;display:grid;gap:12px}
+.ed section h3{margin:0;font-size:14px;font-weight:500;color:var(--white)}
+.ed-hero{display:flex;gap:16px;align-items:center;background:var(--raise);border:1px solid var(--hair);border-radius:20px;padding:16px}
 .ed-hero .grow{flex:1;display:grid;gap:8px;min-width:0}
 .prev{display:grid;justify-items:center;gap:8px}
-.mg-in{background:#18181b;border:1px solid var(--line2);border-radius:10px;padding:7px 10px;outline:none;min-width:0;width:100%}
-.mg-in:focus{border-color:#5a5a62}
-.mg-in.title{font-size:17px;font-weight:650}
-.mg-in.mono{font:12.5px/1.5 var(--mono);resize:vertical}
+.mg-in{background:var(--sunk);border:1px solid var(--hair2);border-radius:12px;padding:8px 11px;outline:none;min-width:0;width:100%;color:var(--text);transition:border-color .15s var(--ease)}
+.mg-in:focus{border-color:var(--hair3)}
+.mg-in.title{font-size:17px;font-weight:500}
+.mg-in.mono{font:12.5px/1.55 var(--mono);resize:vertical}
 .mg-in.hex{width:92px;font-family:var(--mono)}
 select.mg-in{width:auto}
-.mg-row{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.mg-row{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center}
 .mg-row.top{align-items:start}
-.mg-row>label{color:var(--muted);font-size:13px}
+.mg-row>label{color:var(--sub);font-size:13px}
 .mg-row>.dim{grid-column:2}
 .swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.sw{width:24px;height:24px;border-radius:8px;border:2px solid transparent;cursor:pointer}
-.sw.on{border-color:#fff}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s var(--spring)}
+.sw:hover{transform:scale(1.1)}
+.sw.on{border-color:var(--white)}
 .shapes{display:flex;gap:6px;flex-wrap:wrap}
-.shp{background:#18181b;border:1px solid var(--line2);border-radius:12px;padding:5px;display:grid;place-items:center}
-.shp.on{border-color:#fff;background:var(--panel2)}
-.shp:hover .m-all{transform:translateY(-1.5px) rotate(-6deg)}
-.seg2{display:inline-flex;background:#18181b;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px}
-.seg2 button{border:0;background:transparent;border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--muted)}
-.seg2 button.on{background:var(--panel2);color:var(--text)}
+.shp{background:var(--sunk);border:1px solid var(--hair2);border-radius:14px;padding:5px;display:grid;place-items:center}
+.shp.on{border-color:var(--white);background:var(--raise2)}
+.seg2{display:inline-flex;background:var(--sunk);border:1px solid var(--hair2);border-radius:999px;padding:3px;gap:2px}
+.seg2 button{border:0;background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--sub);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg2 button.on{background:var(--raise2);color:var(--white)}
 .sch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sch .grow{flex:1;min-width:200px;width:auto}
 .sch input[type=time]{width:auto;color-scheme:dark}
 .days{display:inline-flex;gap:3px}
-.days button{border:1px solid var(--line2);background:#18181b;border-radius:7px;width:30px;height:28px;font-size:12px;color:var(--muted)}
-.days button.on{background:var(--user);color:var(--userText);border-color:var(--user)}
-.tog{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);cursor:pointer}
-details summary{cursor:pointer;color:var(--muted);font-size:13.5px}
-.perm{font:11.5px/1.45 var(--mono);background:#18181b;border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin:0;color:#b9b9c0;white-space:pre-wrap;word-break:break-word}
-.danger .del{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
-.btn.dangerous{border-color:rgba(241,96,99,.5);color:var(--red)}
-.btn.dangerous:hover{background:rgba(241,96,99,.12);color:#ff8d8f}
-.btn:disabled{opacity:.45;cursor:default}
-.savebar{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 0 4px;background:linear-gradient(transparent,var(--bg) 35%)}
+.days button{border:1px solid var(--hair2);background:var(--sunk);border-radius:8px;width:30px;height:28px;font-size:12px;color:var(--sub)}
+.days button.on{background:var(--white);color:#111;border-color:var(--white)}
+.tog{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);cursor:pointer}
+.tog input{accent-color:var(--white);width:16px;height:16px}
+.switch{display:flex;align-items:center;gap:14px;padding:4px 0;cursor:pointer}
+.switch .lbl{flex:1;min-width:0}
+.switch .lbl b{display:block;font-weight:500;color:var(--white);font-size:14px}
+.switch .lbl span{display:block;font-size:12.5px;color:var(--muted)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{width:40px;height:24px;border-radius:12px;background:var(--raise2);border:1px solid var(--hair2);position:relative;flex:none;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.switch .track::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--sub);transition:transform .25s var(--spring),background-color .2s var(--ease)}
+.switch input:checked+.track{background:var(--white);border-color:var(--white)}
+.switch input:checked+.track::after{transform:translateX(16px);background:#111}
+.switch input:focus-visible+.track{outline:2px solid var(--hair3);outline-offset:2px}
+.switch input:disabled+.track{opacity:.4}
+details summary{cursor:pointer;color:var(--sub);font-size:13.5px}
+.perm{font:11.5px/1.5 var(--mono);background:var(--sunk);border:1px solid var(--hair);border-radius:12px;padding:10px;max-height:260px;overflow:auto;margin:0;color:var(--sub);white-space:pre-wrap;word-break:break-word}
+.danger .del{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--hair);padding-top:12px;flex-wrap:wrap}
+.btn.dangerous{border-color:rgba(240,113,113,.45);color:var(--red)}
+.btn.dangerous:hover{background:rgba(240,113,113,.1);color:#ff9a9a}
+.savebar{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:14px 0 6px;background:linear-gradient(transparent,var(--bg) 35%)}
 .savebar .dim{margin-right:auto}
-@media (max-width:860px){.mg-row{grid-template-columns:1fr}.mg-row>.dim{grid-column:1}.ed-hero{flex-direction:column;align-items:stretch}}
-/* composer extras, inbox, settings */
-.cbtn{flex:none;align-self:flex-end;margin-bottom:3px}
-.cbtn.rec{color:var(--red);animation:pulse 1.4s infinite;border-radius:50%}
-.composer.drop{border-color:var(--blue);background:#1d2533}
-.attach-row{max-width:820px;margin:0 auto 6px;display:flex;gap:6px;flex-wrap:wrap}
-.att{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:3px 8px;font-size:12.5px;color:var(--text);text-decoration:none;max-width:260px}
-.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.att button{background:none;border:0;color:var(--muted);font-size:15px;line-height:1;padding:0 2px}
-.bubble.user .atts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.bubble.user .att{background:#d8d8dc;border-color:#c4c4c9;color:#16161a}
-.thumb{max-width:220px;max-height:160px;border-radius:10px;display:block}
-.badge{background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;line-height:18px}
+.badge{background:var(--hot);color:#1a1a1a;border-radius:999px;font-size:11.5px;font-weight:600;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.badge.bump{animation:bump .4s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .inbox{display:grid;gap:8px}
-.in-item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 14px}
+.in-item{display:flex;gap:12px;align-items:center;background:var(--raise);border:1px solid var(--hair);border-radius:18px;padding:12px 14px;transition:background-color .15s var(--ease)}
+.in-item:hover{background:var(--raise2)}
 .in-item .meta{flex:1;min-width:0;display:grid;gap:3px}
 .in-item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.in-item .actions{margin:0;flex:none}
+.in-item b{font-weight:500;color:var(--white)}
+.in-item .actions{padding:0;flex:none}
 .srow{display:flex;gap:6px;flex-wrap:wrap}.srow .mg-in{flex:1;min-width:220px;width:auto}
-.steps-list{margin:0;padding-left:1.2em;color:var(--muted);display:grid;gap:3px}
-.steps-list code{font-family:var(--mono);background:#18181b;padding:1px 6px;border-radius:5px;color:var(--text)}
-@media (max-width:860px){.in-item{flex-wrap:wrap}}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line2);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
-.toast.show{opacity:1}
+.steps-list{margin:0;padding-left:1.2em;color:var(--sub);display:grid;gap:4px}
+.steps-list code{font-family:var(--mono);background:var(--raise2);padding:1px 6px;border-radius:6px;color:var(--text)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,8px);background:var(--raise2);border:1px solid var(--hair2);color:var(--white);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s var(--ease),transform .25s var(--spring);pointer-events:none;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- motion: entrances (only for new content), all off with html.no-motion ---------- */
+.enter{animation:rise .38s var(--ease) both}
+.stagger>*{animation:rise .45s var(--ease) both}
+.stagger>*:nth-child(2){animation-delay:.05s}.stagger>*:nth-child(3){animation-delay:.1s}.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view-in{animation:fadein .22s var(--ease) both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.steps.reveal{animation:fadein .2s var(--ease) both}
+html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation:none!important;transition:none!important}
+html.no-motion .btn:active,html.no-motion .row:active,html.no-motion .li:active,html.no-motion .send:active,html.no-motion .chipbtn:active,html.no-motion .icon-btn:active{transform:none}
+
+@media (max-width:980px){.dash{grid-template-columns:1fr}}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
-  aside{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:20;transform:translateX(-100%);transition:transform .2s}
+  aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:20;transform:translateX(-100%);transition:transform .25s var(--ease)}
   aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
   .menu{display:grid}
-  .head{padding:10px 14px}
-  .thread,.foot{padding-left:14px;padding-right:14px}
-  .today{padding:18px 14px 30px}
+  .head{padding:8px 12px}
+  .thread{padding-left:14px;padding-right:14px}.foot{padding:0 12px 12px}
+  .today{padding:2vh 14px 40px}
   .hide-sm{display:none}
+  .mg-row{grid-template-columns:1fr}.mg-row>.dim{grid-column:1}.ed-hero{flex-direction:column;align-items:stretch}
+  .in-item{flex-wrap:wrap}
+  .li .x{display:none}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.6" transform="rotate(-25 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol></svg>
 <div class="app">
   <aside id="side">
     <div class="side-top">
-      <span class="brand">Orbit</span>
+      <span class="brand"><svg><use href="#logo"/></svg>Orbit</span>
       <button class="icon-btn" id="newMission" title="New mission"></button>
     </div>
     <label class="search"><span id="searchIco"></span><input id="search" placeholder="Search"></label>
     <div class="list" id="list"></div>
-    <div class="side-foot">
-      <div class="kv"><span>Workers</span><span id="slots">–</span></div>
+    <div class="side-foot" id="sideFoot">
+      <div class="row" data-manage="1"><span class="av ico sm" id="icoManage"></span><div class="meta"><div class="top"><span class="nm">Manage bots</span></div></div></div>
+      <div class="row" data-settings="1"><span class="av ico sm" id="icoSettings"></span><div class="meta"><div class="top"><span class="nm">Settings</span></div></div></div>
+      <div class="usage"><span id="slots">–</span><span id="usage">–</span></div>
       <div class="bar"><i id="slotBar" style="width:0"></i></div>
-      <div class="kv"><span>Plan limit</span><span id="usage">–</span></div>
     </div>
   </aside>
   <main>
@@ -299,12 +406,16 @@ details summary{cursor:pointer;color:var(--muted);font-size:13.5px}
       <div class="sugg" id="sugg"></div>
       <div class="attach-row" id="attachRow" hidden></div>
       <div class="composer" id="composer">
-        <button class="icon-btn cbtn" id="attachBtn" title="Attach files (or paste / drop them here)"></button>
-        <input type="file" id="fileInput" multiple hidden>
         <textarea id="input" rows="1" placeholder="Message"></textarea>
-        <button class="icon-btn cbtn" id="micBtn" title="Speak (click again to stop)"></button>
-        <button class="send" id="send" disabled title="Send"></button>
+        <input type="file" id="fileInput" multiple hidden>
+        <div class="crow">
+          <button class="icon-btn cbtn" id="attachBtn" title="Attach files (or paste / drop them here)"></button>
+          <span class="grow"></span>
+          <button class="icon-btn cbtn" id="micBtn" title="Speak (click again to stop)"></button>
+          <button class="send" id="send" disabled title="Send"></button>
+        </div>
       </div>
+      <div class="fine">Agents draft. Nothing is sent, posted or bought without you.</div>
     </div>
   </main>
 </div>
@@ -364,6 +475,47 @@ async function api(path, opts = {}) {
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2800); }
 const bot = (id) => S.bots.find((b) => b.id === id);
 
+// ---------- feel: motion, sound and haptics (each can be turned off in Settings > Feel) ----------
+// Sounds are synthesized with Web Audio (no files): short, quiet, pitched up for good news and down
+// for problems. Haptics use navigator.vibrate, which only phones support. Preferences are per device.
+const FX = (() => {
+  const KEY = 'orbit.feel';
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let p = {}; try { p = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private mode */ }
+  p = { motion: !reduce, sound: true, haptics: true, ...p };
+  let ctx = null;
+  const ac = () => { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; };
+  function tone(freq, at, dur, { type = 'sine', gain = 0.05, to } = {}) {
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + at; const o = c.createOscillator(); const g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  const SOUND = {
+    tap: () => tone(1800, 0, 0.025, { gain: 0.018 }),
+    toggle: () => tone(1100, 0, 0.05, { gain: 0.03, to: 1500 }),
+    send: () => tone(480, 0, 0.11, { gain: 0.045, to: 920 }),
+    receive: () => { tone(740, 0, 0.12, { gain: 0.035 }); tone(1110, 0.07, 0.18, { gain: 0.028 }); },
+    done: () => { tone(660, 0, 0.12, { type: 'triangle', gain: 0.04 }); tone(880, 0.08, 0.12, { type: 'triangle', gain: 0.035 }); tone(1320, 0.16, 0.24, { type: 'triangle', gain: 0.03 }); },
+    error: () => tone(260, 0, 0.22, { type: 'triangle', gain: 0.05, to: 150 }),
+  };
+  const BUZZ = { tap: 5, toggle: 8, send: 12, receive: [6, 40, 6], done: [10, 50, 14], error: [30, 60, 30] };
+  const apply = () => document.documentElement.classList.toggle('no-motion', !p.motion);
+  apply();
+  return {
+    get: (k) => p[k],
+    set(k, v) { p[k] = v; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignore */ } apply(); },
+    canVibrate: () => typeof navigator.vibrate === 'function',
+    play(name) {
+      if (p.sound) try { SOUND[name]?.(); } catch { /* audio blocked */ }
+      if (p.haptics && navigator.vibrate) try { navigator.vibrate(BUZZ[name] || 5); } catch { /* ignore */ }
+    },
+  };
+})();
+// A barely-there tick for presses on the main controls (not for every click on the page).
+document.addEventListener('pointerdown', (e) => { if (e.button === 0 && e.target.closest('.btn,.chipbtn,.li,.row,.icon-btn,.sugg button,.acts button,.seg2 button')) FX.play('tap'); }, { passive: true });
+
 // ---------- icons (simple line icons, no emoji) ----------
 const svg = (d, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -384,6 +536,12 @@ const ICON = {
   clip: svg('<path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/>'),
   mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
   file: svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/>', 14),
+  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>'),
+  copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>', 16),
+  speaker: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>', 16),
+  check: svg('<path d="m5 12 5 5 9-10"/>', 16),
+  chev: svg('<path d="m9 6 6 6-6 6"/>', 14),
+  x: svg('<path d="M6 6l12 12M18 6 6 18"/>', 14),
 };
 
 // ---------- bot avatars: a solid shape, a dark visor, two light eye bars ----------
@@ -466,7 +624,8 @@ function connect() {
   es.addEventListener('agent', (e) => {
     const a = JSON.parse(e.data); const prev = S.agents.get(a.id); S.agents.set(a.id, a);
     // A bot that just finished shows a check for a moment, then goes back to idle.
-    if (prev && busy(prev) && a.status === 'done' && a.botId) { S.justDone[a.botId] = Date.now(); setTimeout(() => { renderList(); renderHead(); }, 1900); }
+    if (prev && busy(prev) && a.status === 'done' && a.botId) { S.justDone[a.botId] = Date.now(); setTimeout(() => { renderList(); renderHead(); }, 1900); if (!inView(a)) FX.play('done'); }
+    if (prev && busy(prev) && a.status === 'error') FX.play('error');
     renderList();
     if (inView(a)) { if (!S.msgs.has(a.id)) S.msgs.set(a.id, []); rerender(true); }
     if (prev && busy(prev) && !busy(a) && S.view.type === 'today') loadToday();
@@ -474,7 +633,7 @@ function connect() {
   es.addEventListener('message', (e) => {
     const { agentId, message } = JSON.parse(e.data);
     const arr = S.msgs.get(agentId); if (arr) arr.push(message);
-    if (inView(S.agents.get(agentId))) { rerender(true); if (message.role === 'assistant' && message.kind === 'text') speak(message.text); }
+    if (inView(S.agents.get(agentId))) { rerender(true); if (message.role === 'assistant' && message.kind === 'text') { FX.play('receive'); speak(message.text); } }
   });
   es.addEventListener('removed', (e) => { S.agents.delete(JSON.parse(e.data).id); renderList(); rerender(); });
   es.addEventListener('usage', (e) => { S.usage = JSON.parse(e.data); renderFoot(); });
@@ -496,31 +655,40 @@ function renderList() {
   const q = $('search').value.toLowerCase();
   const rows = [];
   const tView = S.view.type === 'today';
-  if (!q || 'today'.includes(q)) rows.push(`<div class="row ${tView ? 'active' : ''}" data-today="1">${icoAv(ICON.sun)}<div class="meta"><div class="top"><span class="nm">Today</span></div><div class="pv">${esc(todayLine())}</div></div></div>`);
-  if (!q || 'inbox'.includes(q)) rows.push(`<div class="row ${S.view.type === 'inbox' ? 'active' : ''}" data-inbox="1">${icoAv(ICON.inbox)}<div class="meta"><div class="top"><span class="nm">Inbox</span>${S.inboxCount ? `<span class="badge">${S.inboxCount}</span>` : ''}</div><div class="pv">${S.inboxCount ? 'Things waiting for you' : 'Nothing waiting'}</div></div></div>`);
+  if (!q) rows.push(`<div class="row" data-newchat="1">${icoAv(ICON.edit, 'sm')}<div class="meta"><div class="top"><span class="nm">New chat</span></div></div></div>`);
+  if (!q || 'today'.includes(q)) rows.push(`<div class="row ${tView ? 'active' : ''}" data-today="1">${icoAv(ICON.sun, 'sm')}<div class="meta"><div class="top"><span class="nm">Today</span></div></div></div>`);
+  if (!q || 'inbox'.includes(q)) rows.push(`<div class="row ${S.view.type === 'inbox' ? 'active' : ''}" data-inbox="1">${icoAv(ICON.inbox, 'sm')}<div class="meta"><div class="top"><span class="nm">Inbox</span>${S.inboxCount ? `<span class="badge" id="inboxBadge">${S.inboxCount}</span>` : ''}</div></div></div>`);
   const ordered = [...S.bots].sort((a, b) => (b.pinned - a.pinned) || ((last(b.id)?.ts || 0) - (last(a.id)?.ts || 0)));
+  rows.push('<div class="sec"><span>Agents</span></div>');
   for (const b of ordered) {
     if (q && !b.name.toLowerCase().includes(q)) continue;
     const l = last(b.id);
     const active = S.view.type === 'bot' && S.view.id === b.id;
-    rows.push(`<div class="row ${active ? 'active' : ''}" data-bot="${b.id}">${av(b, '', botState(b.id))}<div class="meta"><div class="top"><span class="nm">${esc(b.name)}</span><span class="tm">${when(l?.ts)}</span></div><div class="pv ${l?.cls || ''}">${esc(l?.text || b.description)}</div></div></div>`);
+    // One line per agent; a dot only when something is happening, a second line only while working or failed.
+    const dot = l?.busy ? '<span class="sdot work" title="Working"></span>' : l?.cls === 'failed' ? '<span class="sdot err" title="Last run failed"></span>' : waiting(b.id) ? '<span class="sdot" title="Waiting for your answer"></span>' : '';
+    rows.push(`<div class="row ${active ? 'active' : ''}" data-bot="${b.id}">${av(b, 'sm', botState(b.id))}<div class="meta"><div class="top"><span class="nm">${esc(b.name)}</span>${dot}</div><div class="pv ${l?.cls || ''}">${l?.busy || l?.cls === 'failed' ? esc(l.text) : ''}</div></div></div>`);
   }
-  if (!q || 'manage bots'.includes(q)) {
-    rows.push(`<div class="row ${(S.view.type.startsWith('manage') || S.view.type === 'memory') ? 'active' : ''}" data-manage="1">${icoAv(ICON.gear)}<div class="meta"><div class="top"><span class="nm">Manage bots</span></div><div class="pv">Edit, add, delete, schedule</div></div></div>`);
-  }
-  if (!q || 'settings'.includes(q)) {
-    rows.push(`<div class="row ${S.view.type === 'settings' ? 'active' : ''}" data-settings="1">${icoAv(ICON.sliders)}<div class="meta"><div class="top"><span class="nm">Settings</span></div><div class="pv">Telegram, calendar, voice</div></div></div>`);
+  // Recent conversations across all agents, titled by their first message.
+  const recent = [...S.agents.values()].filter((a) => a.botId && !a.parentId && bot(a.botId)).sort((a, b) => lastTs(b) - lastTs(a))
+    .filter((a) => !q || a.name.toLowerCase().includes(q)).slice(0, 8);
+  if (recent.length) {
+    rows.push('<div class="sec"><span>Recent</span></div>');
+    for (const a of recent) rows.push(`<div class="row recent" data-session="${a.id}" title="${esc(bot(a.botId)?.name)} · ${esc(when(lastTs(a)))}"><div class="meta"><div class="top"><span class="nm">${esc(a.name.replace(/^\[scheduled\]\s*/, ''))}</span></div></div></div>`);
   }
   const missions = [...S.agents.values()].filter((a) => !a.botId && !a.parentId).sort((a, b) => b.createdAt - a.createdAt);
-  if (missions.length || !q) {
+  if (missions.length) {
     rows.push(`<div class="sec"><span>Missions</span><button id="secNew">New</button></div>`);
     for (const a of missions.filter((m) => !q || m.name.toLowerCase().includes(q)).slice(0, 12)) {
       const active = S.view.type === 'agent' && S.view.id === a.id;
-      rows.push(`<div class="row ${active ? 'active' : ''}" data-agent="${a.id}">${icoAv(a.role === 'commander' ? ICON.flag : ICON.bolt, 'sm')}<div class="meta"><div class="top"><span class="nm" style="font-weight:500;font-size:13.5px">${esc(a.name)}</span><span class="tm">${when(lastTs(a))}</span></div></div></div>`);
+      rows.push(`<div class="row recent ${active ? 'active' : ''}" data-agent="${a.id}">${icoAv(a.role === 'commander' ? ICON.flag : ICON.bolt, 'sm')}<div class="meta"><div class="top"><span class="nm">${esc(a.name)}</span><span class="tm">${when(lastTs(a))}</span></div></div></div>`);
     }
   }
   setHtml($('list'), rows.join(''));
+  document.querySelector('#sideFoot [data-manage]').classList.toggle('active', S.view.type.startsWith('manage') || S.view.type === 'memory');
+  document.querySelector('#sideFoot [data-settings]').classList.toggle('active', S.view.type === 'settings');
 }
+// A bot whose latest answer ends with a question is waiting for the user.
+function waiting(botId) { const s = sessionsOf(botId); const a = s[s.length - 1]; return !!a && a.status === 'done' && /\?\s*$/.test(String(a.lastResult || '').trim()); }
 function last(botId) {
   const s = sessionsOf(botId); const a = s[s.length - 1];
   if (!a) return null;
@@ -536,9 +704,18 @@ function todayLine() {
 $('list').addEventListener('click', (e) => {
   if (e.target.id === 'secNew') { openMissions(); return; }
   const r = e.target.closest('.row'); if (!r) return;
-  if (r.dataset.today) openToday(); else if (r.dataset.inbox) openInbox(); else if (r.dataset.settings) openSettings(); else if (r.dataset.manage) openManage(); else if (r.dataset.bot) openBot(r.dataset.bot); else if (r.dataset.agent) openAgent(r.dataset.agent);
+  if (r.dataset.newchat) newChat('chief');
+  else if (r.dataset.today) openToday(); else if (r.dataset.inbox) openInbox(); else if (r.dataset.bot) openBot(r.dataset.bot); else if (r.dataset.agent) openAgent(r.dataset.agent);
+  else if (r.dataset.session) { const a = S.agents.get(r.dataset.session); if (a) openBot(a.botId); }
   $('side').classList.remove('open');
 });
+$('sideFoot').addEventListener('click', (e) => {
+  const r = e.target.closest('.row'); if (!r) return;
+  if (r.dataset.settings) openSettings(); else if (r.dataset.manage) openManage();
+  $('side').classList.remove('open');
+});
+// "New chat": open an agent with a fresh conversation ready (the Chief of Staff by default).
+async function newChat(id) { if (!bot(id)) return openToday(); await openBot(id); S.newChat = true; renderSend(); $('input').focus(); }
 $('search').addEventListener('input', renderList);
 $('newMission').onclick = () => openMissions();
 function renderFoot() {
@@ -551,8 +728,11 @@ function renderFoot() {
 }
 
 // ---------- views ----------
-function setView(v) { S.view = v; S.newChat = false; S.sessionsShown = 4; renderList(); }
-function openToday() { setView({ type: 'today' }); $('foot').hidden = true; renderToday(); loadToday(); }
+function setView(v) {
+  S.view = v; S.newChat = false; S.sessionsShown = 4; S.seenView = null; renderList();
+  const sc = $('scroll'); sc.scrollTop = 0; sc.classList.remove('view-in'); void sc.offsetWidth; sc.classList.add('view-in'); // each view starts at the top, with a soft fade
+}
+function openToday() { setView({ type: 'today' }); $('foot').hidden = true; S.homeAnimate = true; renderToday(); loadToday(); loadInboxCount(); }
 async function openBot(id) {
   setView({ type: 'bot', id }); $('foot').hidden = false;
   const b = bot(id); $('input').placeholder = `Message ${b?.name || ''}`;
@@ -573,7 +753,7 @@ function rerender(keepScroll) {
 
 function renderHead() {
   const v = S.view; const h = { set innerHTML(x) { setHtml($('head'), x); } }; const menu = `<button class="icon-btn menu" id="menuBtn">${ICON.menu}</button>`;
-  if (v.type === 'today') { h.innerHTML = `${menu}<div class="grow"><div class="title">Today</div></div><button class="btn" id="refreshToday">Refresh</button>`; return; }
+  if (v.type === 'today') { h.innerHTML = `${menu}<div class="grow"></div><button class="btn" id="refreshToday">Refresh</button><button class="btn" id="goManage">Manage agents</button>`; return; }
   if (v.type === 'inbox') { h.innerHTML = `${menu}<div class="grow"><div class="title">Inbox</div><div class="sub">What is waiting for you across all bots</div></div>`; return; }
   if (v.type === 'settings') { h.innerHTML = `${menu}<div class="grow"><div class="title">Settings</div><div class="sub">Phone, calendar and voice</div></div>`; return; }
   if (v.type === 'memory') { h.innerHTML = `${menu}<button class="icon-btn" id="mgBack" title="Back to all bots">${ICON.back}</button><div class="grow"><div class="title">About me</div><div class="sub">Shared memory every bot reads</div></div>`; return; }
@@ -586,7 +766,7 @@ function renderHead() {
   if (v.type === 'missions') { h.innerHTML =`${menu}<div class="grow"><div class="title">New mission</div><div class="sub">One-off tasks outside your bots: a solo agent, or a commander with parallel workers</div></div>`; return; }
   if (v.type === 'bot') {
     const b = bot(v.id); const s = sessionsOf(v.id); const cur = s[s.length - 1];
-    h.innerHTML = `${menu}${av(b, '', botState(v.id))}<div class="grow"><div class="title">${esc(b?.name)}</div><div class="sub">${esc(b?.description || '')}</div></div>
+    h.innerHTML = `${menu}${av(b, '', botState(v.id))}<div class="grow"><div class="title">${esc(b?.name)}</div><div class="sub hide-sm">${esc(b?.description || '')}</div></div>
       ${b && !b.online && b.requires ? '<span class="chip" style="color:var(--amber)">Dossier off: starts automatically</span>' : ''}
       <span class="chip hide-sm">${esc(b?.model || '')}</span>
       ${busy(cur) ? `<button class="btn danger" data-stop="${cur.id}">Stop</button>` : ''}
@@ -600,7 +780,8 @@ function renderHead() {
 $('head').addEventListener('click', async (e) => {
   if (e.target.closest('#menuBtn')) return $('side').classList.toggle('open');
   if (e.target.closest('#mgBack')) return openManage();
-  if (e.target.id === 'refreshToday') { S.today = null; renderToday(); return loadToday(); }
+  if (e.target.id === 'refreshToday') { S.today = null; renderToday(); loadInboxCount(); return loadToday(); }
+  if (e.target.id === 'goManage') return openManage();
   if (e.target.id === 'newChatBtn') { S.newChat = true; $('newFlag').hidden = false; $('input').focus(); return; }
   if (e.target.dataset.stop) return api(`/api/agents/${e.target.dataset.stop}/stop`, { method: 'POST' }).catch((x) => toast(x.message));
   if (e.target.id === 'delAgent') {
@@ -625,17 +806,23 @@ function delegation(m) {
   const x = c.match(/army\.mjs\s+ask\s+([a-z0-9-]+)\s+([\s\S]*)/);
   return x ? { bot: x[1], task: x[2].replace(/^["']|["']$/g, '') } : null;
 }
-function renderMsgs(list, results, out) {
+function renderMsgs(list, results, out, ctx = {}) {
   let group = [];
+  // New messages (not on first open) slide in; everything else renders still.
+  const fresh = (m) => (ctx.animate && !S.seen?.has(m.id) ? ' enter' : '');
   const flush = () => {
     if (!group.length) return;
     const pending = group.some((m) => !results.get(m.toolId)); const failed = group.some((m) => results.get(m.toolId)?.isError);
-    const gid = group[0].id;
-    out.push(`<div class="card"><div class="ch" data-toggle="${gid}"><span class="dim" style="display:grid">${ICON.steps}</span><span class="t">${pending ? 'Working' : 'Done'} · ${group.length} step${group.length > 1 ? 's' : ''}</span><span class="state ${pending ? 'work' : failed ? 'err' : 'done'}"><i></i>${pending ? 'Running' : failed ? 'Some failed' : 'Done'}</span></div>
-      <div class="steps" id="g-${gid}" ${S.open?.has(gid) ? '' : 'hidden'}>${group.map((m) => { const r = results.get(m.toolId); const [v, d] = stepLabel(m);
+    const gid = group[0].id; const open = S.open?.has(gid);
+    const peek = group.map((m) => String(stepLabel(m)[1]).replace(/^node\s+("?)\S*?tools\//, '$1').replace(/^"|"(?=\s|$)/g, '').replace(/^.*[\\/](?=[^\\/\s]+$)/, '').split(/\s+/).slice(0, 2).join(' ')).filter(Boolean).slice(0, 3).join(' · ');
+    const label = pending ? `Working · ${group.length} step${group.length > 1 ? 's' : ''}` : `${failed ? 'Ran with errors' : 'Ran'} ${group.length} step${group.length > 1 ? 's' : ''}`;
+    if (ctx.bot && !headerShown) { out.push(`<div class="ans-hd${fresh(group[0])}">${av(ctx.bot, 'sm')}<b>${esc(ctx.bot.name)}</b></div>`); headerShown = true; }
+    out.push(`<div class="card${open ? ' open' : ''}${fresh(group[0])}" data-card="${gid}"><div class="ch" data-toggle="${gid}">${pending ? '<span class="spin"></span>' : ''}<span class="t ${failed ? 'bad' : ''}">${label}</span><span class="peek">${esc(peek)}</span><span class="chev">${ICON.chev}</span></div>
+      <div class="steps" id="g-${gid}" ${open ? '' : 'hidden'}>${group.map((m) => { const r = results.get(m.toolId); const [v, d] = stepLabel(m);
         return `<div class="step"><span class="ck ${!r ? 'w' : r.isError ? 'x' : ''}">${!r ? '…' : r.isError ? '✕' : '✓'}</span><b>${esc(v)}</b><span title="${esc(d)}">${esc(d)}</span></div>${r?.text ? `<div class="step-detail">${esc(r.text.slice(0, 1500))}</div>` : ''}`; }).join('')}</div></div>`);
     group = [];
   };
+  let headerShown = false; // the agent's name sits above the first reply after each user message
   for (const m of list) {
     if (m.kind === 'tool_result') continue;
     if (m.kind === 'tool') {
@@ -644,7 +831,7 @@ function renderMsgs(list, results, out) {
         flush();
         const b = bot(d.bot); const r = results.get(m.toolId);
         const chat = r?.text?.match(/chat ([a-z0-9]{8})/)?.[1];
-        out.push(`<div class="deleg"><div class="dh">${av(b, 'sm')}<b>Asked ${esc(b?.name || d.bot)}</b><span class="state ${!r ? 'work' : r.isError ? 'err' : 'done'}"><i></i>${!r ? 'Working' : r.isError ? 'Failed' : 'Done'}</span>${chat ? `<button class="btn" data-agent="${chat}">Open</button>` : ''}</div>
+        out.push(`<div class="deleg${fresh(m)}"><div class="dh">${av(b, 'sm')}<b>Asked ${esc(b?.name || d.bot)}</b><span class="state ${!r ? 'work' : r.isError ? 'err' : 'done'}"><i></i>${!r ? 'Working' : r.isError ? 'Failed' : 'Done'}</span>${chat ? `<button class="btn" data-agent="${chat}">Open</button>` : ''}</div>
           <div class="dt">${esc(d.task.slice(0, 220))}</div></div>`);
         continue;
       }
@@ -658,17 +845,26 @@ function renderMsgs(list, results, out) {
       const body = m.text.replace(/^\[scheduled\]\s*/, '').replace(/\n*\[Attached file: [^\]]+\]/g, '').trim();
       const chips = files.map((f) => { const href = `/api/file?path=${encodeURIComponent(f)}`; const name = f.split('/').pop().replace(/^\d+-/, '');
         return /\.(png|jpe?g|gif|webp)$/i.test(f) ? `<a href="${href}" target="_blank" rel="noopener"><img class="thumb" src="${href}" alt="${esc(name)}"></a>` : `<a class="att" href="${href}" target="_blank" rel="noopener">${ICON.file}<span>${esc(name)}</span></a>`; }).join('');
-      out.push(`<div class="bubble user">${esc(body)}${chips ? `<div class="atts">${chips}</div>` : ''}</div>`);
+      out.push(`<div class="bubble user${fresh(m)}">${esc(body)}${chips ? `<div class="atts">${chips}</div>` : ''}</div>`);
+      headerShown = false;
     }
-    else if (m.kind === 'text') { const t = m.text.replace(/```ARMY_PLAN[\s\S]*?```/, ''); if (t.trim()) out.push(`<div class="bubble bot">${md(t)}</div>`); }
-    else if (m.kind === 'error') out.push(`<div class="notice err">${esc(m.text)}</div>`);
-    else if (m.kind === 'notice') out.push(`<div class="notice">${esc(m.text)}</div>`);
+    else if (m.kind === 'text') {
+      const t = m.text.replace(/```ARMY_PLAN[\s\S]*?```/, '');
+      if (t.trim()) {
+        const who = ctx.bot; const hd = who && !headerShown ? `<div class="ans-hd">${av(who, 'sm')}<b>${esc(who.name)}</b></div>` : ''; headerShown = true;
+        out.push(`<div class="answer${fresh(m)}" data-msg="${m.id}">${hd}<div class="body">${md(t)}</div><div class="acts"><button data-copy="${m.id}" title="Copy">${ICON.copy}</button><button data-say="${m.id}" title="Read aloud">${ICON.speaker}</button></div></div>`);
+      }
+    }
+    else if (m.kind === 'error') out.push(`<div class="notice err${fresh(m)}">${esc(m.text)}</div>`);
+    else if (m.kind === 'notice') out.push(`<div class="notice${fresh(m)}">${esc(m.text)}</div>`);
   }
   flush();
 }
 function renderThread(scrollDown) {
   const sc = $('scroll'); const atBottom = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 140;
   const out = ['<div class="thread">'];
+  // Animate only messages that arrive while this thread is open, never the history on first open.
+  const animate = S.seenView === key(); if (!animate) S.seen = new Set();
   let sessions;
   if (S.view.type === 'bot') {
     const all = sessionsOf(S.view.id);
@@ -683,22 +879,32 @@ function renderThread(scrollDown) {
       out.push(`<div class="divider">${new Date(a.createdAt).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${tag}</div>`);
     }
     const results = new Map(list.filter((m) => m.kind === 'tool_result').map((m) => [m.toolId, m]));
-    renderMsgs(list, results, out);
+    renderMsgs(list, results, out, { bot: a.botId ? bot(a.botId) : null, animate });
     if (a.role === 'commander' && a.workerIds?.length) {
       out.push('<div class="workers">' + a.workerIds.map((id) => S.agents.get(id)).filter(Boolean).map((w) => `<div class="wcard" data-agent="${w.id}"><b>${esc(w.name)}</b><div class="dim">${esc(w.status)}</div></div>`).join('') + '</div>');
     }
     if (busy(a)) out.push('<div class="typing"><i></i><i></i><i></i></div>');
+    for (const m of list) S.seen.add(m.id);
   }
   out.push('</div>');
   sc.innerHTML = out.join('');
+  S.seenView = key();
   if (scrollDown === true && !atBottom && sc.dataset.view === key()) { /* user scrolled up: keep position */ }
   else sc.scrollTop = sc.scrollHeight;
   sc.dataset.view = key();
 }
 const key = () => `${S.view.type}:${S.view.id || ''}`;
+const findMsg = (id) => { for (const list of S.msgs.values()) { const m = list.find((x) => x.id === id); if (m) return m; } return null; };
 $('scroll').addEventListener('click', async (e) => {
   const t = e.target.closest('[data-toggle]');
-  if (t) { S.open = S.open || new Set(); const id = t.dataset.toggle; S.open.has(id) ? S.open.delete(id) : S.open.add(id); $(`g-${id}`).hidden = !S.open.has(id); return; }
+  if (t) {
+    S.open = S.open || new Set(); const id = t.dataset.toggle; S.open.has(id) ? S.open.delete(id) : S.open.add(id);
+    const g = $(`g-${id}`); g.hidden = !S.open.has(id); g.classList.toggle('reveal', S.open.has(id)); t.closest('.card').classList.toggle('open', S.open.has(id)); return;
+  }
+  const cp = e.target.closest('[data-copy]');
+  if (cp) { const m = findMsg(cp.dataset.copy); if (m) { await navigator.clipboard?.writeText(m.text).catch(() => {}); cp.innerHTML = ICON.check; cp.classList.add('ok'); FX.play('toggle'); setTimeout(() => { cp.innerHTML = ICON.copy; cp.classList.remove('ok'); }, 1400); } return; }
+  const say = e.target.closest('[data-say]');
+  if (say) { const m = findMsg(say.dataset.say); if (m && window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(plain(m.text).slice(0, 1500)); u.lang = S.settings?.voice?.lang || 'en-US'; speechSynthesis.speak(u); } return; }
   const bl = e.target.closest('[data-bot]'); if (bl) return openBot(bl.dataset.bot);
   const ag = e.target.closest('[data-agent]'); if (ag) { const a = S.agents.get(ag.dataset.agent); return a?.botId ? openBot(a.botId) : openAgent(ag.dataset.agent); }
   if (e.target.id === 'earlier') { S.sessionsShown += 6; await ensureMsgs(sessionsOf(S.view.id).slice(-S.sessionsShown).map((a) => a.id)); renderThread(); }
@@ -725,6 +931,7 @@ async function send() {
   let text = $('input').value.trim();
   const files = S.attach || [];
   if ((!text && !files.length) || currentBusy()) return;
+  const sb = $('send'); sb.classList.remove('fired'); void sb.offsetWidth; sb.classList.add('fired'); FX.play('send');
   $('send').disabled = true;
   try {
     // Upload attachments first; the message carries their paths so the bot can open them.
@@ -737,7 +944,7 @@ async function send() {
     if (S.view.type === 'bot') await api(`/api/bots/${S.view.id}/chat`, { method: 'POST', body: { text, newChat: S.newChat } });
     else await api(`/api/agents/${S.view.id}/message`, { method: 'POST', body: { text } });
     $('input').value = ''; $('input').style.height = 'auto'; S.newChat = false; S.attach = []; renderAttach();
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message); FX.play('error'); }
   renderSend();
 }
 
@@ -764,16 +971,18 @@ $('composer').addEventListener('drop', (e) => { e.preventDefault(); $('composer'
 // ---------- voice: speak to type, and optionally hear replies ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
-$('micBtn').onclick = () => {
+// Dictation into any message box (the chat composer or the home composer).
+function dictate(box, btn) {
   if (!SR) return toast('Voice input needs Edge or Chrome.');
   if (rec) { rec.stop(); return; }
   rec = new SR(); rec.lang = S.settings?.voice?.lang || 'es-ES'; rec.interimResults = true; rec.continuous = true;
-  const before = $('input').value ? $('input').value.trimEnd() + ' ' : '';
-  rec.onresult = (e) => { $('input').value = before + [...e.results].map((r) => r[0].transcript).join(' '); $('input').dispatchEvent(new Event('input')); };
+  const before = box.value ? box.value.trimEnd() + ' ' : '';
+  rec.onresult = (e) => { box.value = before + [...e.results].map((r) => r[0].transcript).join(' '); box.dispatchEvent(new Event('input', { bubbles: true })); };
   rec.onerror = (e) => { if (e.error !== 'aborted' && e.error !== 'no-speech') toast(e.error === 'not-allowed' ? 'Allow the microphone for this page to use voice.' : `Voice: ${e.error}`); };
-  rec.onend = () => { rec = null; $('micBtn').classList.remove('rec'); };
-  rec.start(); $('micBtn').classList.add('rec');
-};
+  rec.onend = () => { rec = null; btn.classList.remove('rec'); FX.play('toggle'); };
+  rec.start(); btn.classList.add('rec'); FX.play('toggle');
+}
+$('micBtn').onclick = () => dictate($('input'), $('micBtn'));
 function speak(text) {
   if (!S.settings?.voice?.speak || !window.speechSynthesis) return;
   const t = deslop(text).replace(/```[\s\S]*?```/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[#*`|>_]/g, ' ').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 1500);
@@ -786,51 +995,109 @@ async function askBot(id, text, newChat = false) {
   try { await api(`/api/bots/${id}/chat`, { method: 'POST', body: { text, newChat } }); } catch (e) { toast(e.message); }
 }
 
-// ---------- today ----------
+// ---------- today (home): greeting, one composer, then what needs you and what happened ----------
+const HOME_SHORTCUTS = [['mail', 'Triage my new emails', 'Triage my mail'], ['interview', 'Start a mock interview', 'Mock interview'], ['mentor', "Start today's drill", "Today's drill"], ['coach', 'I trained today', 'I trained today']];
+const secs = (d) => { const n = parseInt(d, 10); return Number.isFinite(n) ? (n >= 60 ? `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, '0')}s` : `${n}s`) : ''; };
+const hhmm = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 function renderToday() {
   renderHead();
-  const t = S.today; const sc = $('scroll');
-  const hour = new Date().getHours();
-  const who = S.settings?.userName ? `, ${S.settings.userName}` : '';
-  const hello = `${hour < 12 ? 'Good morning' : hour < 20 ? 'Good afternoon' : 'Good evening'}${esc(who)}`;
-  if (!t) { sc.innerHTML = `<div class="today"><h1>${hello}</h1><div class="date">Loading your day…</div></div>`; return; }
-  const j = t.jobs; const chief = bot('chief');
-  const br = t.brief;
-  const briefA = br ? { lastResult: br.text, finishedAt: br.at } : null;
-  const sent = j.sentThisWeek.length; const gym = t.habits.gymThisWeek;
-  const dots = (n, total) => `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-  sc.innerHTML = `<div class="today"><h1>${hello}</h1><div class="date">${new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="grid">
-    <div class="tile wide"><div class="th">${av(chief, 'sm')}<h3>Chief of Staff</h3><span class="dim">${briefA ? when(lastTs(briefA)) : ''}</span></div>
-      <div class="brief">${briefA ? md(briefA.lastResult.slice(0, 2200)) : '<span class="muted">No brief yet. The Chief writes one every weekday at 08:50, or ask for one now.</span>'}</div>
-      <div class="actions"><button class="btn primary" data-ask="chief" data-text="Morning brief">Brief me now</button><button class="btn" data-open="chief">Talk to the Chief</button></div></div>
-    <div class="tile"><div class="th">${av(bot('dossier'), 'sm')}<h3>Job search</h3>${j.online ? '<span class="state done"><i></i>Dossier on</span>' : '<span class="state err"><i></i>Dossier off</span>'}</div>
-      ${j.online ? `<div class="big">${sent}<small>/ 5 sent this week</small></div>${dots(sent, 5)}
-        ${j.error ? `<div class="bad">${esc(j.error)}</div>` : ''}
-        ${j.replies.length ? `<div><b>Replies</b><div class="lst">${j.replies.map((a) => `<div class="it"><span>${esc(a.company)}: ${esc(a.role)}</span><span class="r">${esc(a.status)}</span></div>`).join('')}</div></div>` : ''}
-        <div><b>${j.drafts.length} draft${j.drafts.length === 1 ? '' : 's'} to review</b><div class="lst">${j.drafts.slice(0, 6).map((a) => `<div class="it"><span>${esc(a.company)}: ${esc(a.role)}</span><a class="r" href="${esc(a.link)}" target="_blank" rel="noopener">open</a></div>`).join('') || '<span class="muted">None. Nice.</span>'}</div></div>`
-        : `<div class="muted">Dossier isn't running. Bots that need it start it automatically, or start it now.</div>`}
-      <div class="actions">${j.online ? `<button class="btn primary" data-ask="dossier" data-text="Morning run: open drafts check + top 5 new jobs.">Run job search</button><button class="btn" data-ask="dossier" data-text="Which drafts are still waiting for me?" data-new="1">I sent some</button><a class="btn" href="http://localhost:3000" target="_blank" rel="noopener" style="text-decoration:none">Open Dossier</a>` : '<button class="btn primary" id="startDossier">Start Dossier</button>'}</div></div>
-    <div class="tile"><div class="th">${av(bot('mentor'), 'sm')}<h3>Learning</h3>${t.study.doneToday ? '<span class="state done"><i></i>Done today</span>' : '<span class="state work"><i></i>Not yet today</span>'}</div>
-      <div class="big">${t.study.streak}<small>day streak</small></div>${dots(t.study.daysThisWeek, 7)}<div class="muted">${t.study.daysThisWeek}/7 days this week · target: every day</div>
-      ${t.study.last.length ? `<div class="lst">${t.study.last.slice(0, 3).map((r) => `<div class="it"><span>${esc(r.topic)}</span><span class="r">${esc(r.score)}/10 · ${esc(r.date)}</span></div>`).join('')}</div>` : ''}
-      <div class="actions"><button class="btn primary" data-ask="mentor" data-text="Start today's drill" data-new="1">Start today's drill</button><button class="btn" data-ask="interview" data-text="Start a mock interview for my QA application">Mock interview</button></div></div>
-    <div class="tile"><div class="th">${av(bot('coach'), 'sm')}<h3>Habits</h3></div>
-      <div class="big">${gym}<small>gym this week · target 3–5</small></div>${dots(gym, 5)}
-      <div class="muted">${Object.entries(t.habits.week).filter(([h]) => h !== 'gym').map(([h, n]) => `${esc(h)} ${n}`).join(' · ') || 'Log what you do: the Coach uses it on Saturday.'}</div>
-      <div class="actions"><button class="btn primary" data-habit="gym">Log gym</button><button class="btn" data-habit="run">Run</button><button class="btn" data-habit="reading">Reading</button><button class="btn" data-habit="sleep">8h sleep</button><button class="btn" data-ask="coach" data-text="How am I doing this week so far?">Ask the Coach</button></div></div>
-    <div class="tile"><div class="th">${icoAv(ICON.clock, 'sm')}<h3>Coming up</h3>${t.next[0]?.paused ? '<span class="state err"><i></i>Paused</span>' : ''}</div>
-      <div class="lst">${t.next.map((n) => { const b = bot(n.bot); return `<div class="it">${av(b, 'sm')}<span>${esc(b?.name || n.bot)}: ${esc(n.prompt)}</span><span class="r">${when(n.at) === new Date(n.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ? 'today ' : ''}${new Date(n.at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span></div>`; }).join('') || '<span class="muted">Nothing scheduled.</span>'}</div>
-      <div class="muted" style="font-size:12.5px">Leave the PC asleep (not off) and these run on their own.</div></div>
-    <div class="tile"><div class="th">${icoAv(ICON.history, 'sm')}<h3>Recent runs</h3></div>
-      <div class="lst">${t.runs.map((r) => { const b = bot(r.bot); return `<div class="it" style="cursor:pointer" data-open="${esc(r.bot)}">${av(b, 'sm')}<span>${esc(b?.name || r.bot)}</span><span class="r"><span class="${r.status === 'ok' ? 'ok' : 'bad'}">${esc(r.status)}</span> · ${esc(r.time.slice(5, 16))}</span></div>`; }).join('') || '<span class="muted">No scheduled runs yet.</span>'}</div></div>
+  const sc = $('scroll'); const t = S.today;
+  if (!bot(S.homeAgent)) S.homeAgent = bot('chief') ? 'chief' : S.bots[0]?.id;
+  if (!$('home')) {
+    sc.innerHTML = `<div class="today" id="home"><h1 id="hello"></h1><p class="date" id="helloSub"></p>
+      <div class="composer" id="homeComposer"><textarea id="homeInput" rows="1" placeholder="Ask anything, or tell an agent what to do"></textarea>
+        <div class="crow"><label class="who" title="Who answers"><span id="homeAv" style="display:grid"></span><select id="homeAgent" aria-label="Agent"></select></label><span class="grow"></span>
+          <button class="icon-btn cbtn" id="homeMic" title="Speak">${ICON.mic}</button><button class="send" id="homeSend" disabled title="Send">${ICON.send}</button></div></div>
+      <div class="chips" id="homeChips"></div><div class="dash" id="dash"></div></div>`;
+  }
+  const hour = new Date().getHours(); const who = S.settings?.userName ? `, ${S.settings.userName}` : '';
+  setHtml($('hello'), `${hour < 12 ? 'Good morning' : hour < 20 ? 'Good afternoon' : 'Good evening'}${esc(who)}.`);
+  setHtml($('homeAgent'), S.bots.map((b) => `<option value="${b.id}" ${b.id === S.homeAgent ? 'selected' : ''}>${esc(b.name)}</option>`).join(''));
+  setHtml($('homeAv'), bot(S.homeAgent) ? mascot(bot(S.homeAgent), 22) : '');
+  setHtml($('homeChips'), HOME_SHORTCUTS.filter(([id]) => bot(id)).map(([id, text, label]) => `<button class="chipbtn" data-ask="${id}" data-text="${esc(text)}" data-new="1">${mascot(bot(id), 22)}${esc(label)}</button>`).join(''));
+  if (!t) { setHtml($('helloSub'), 'Loading your day…'); return; }
+
+  const runsToday = t.runs.filter((r) => r.time.startsWith(t.date)).reverse();
+  const needs = S.inbox || [];
+  const ran = new Set(runsToday.map((r) => r.bot)).size;
+  setHtml($('helloSub'), esc([ran ? `${ran} agent${ran > 1 ? 's' : ''} ran today` : 'No scheduled runs yet today', needs.length ? `${needs.length} thing${needs.length > 1 ? 's' : ''} need${needs.length > 1 ? '' : 's'} you` : 'nothing needs you'].join('. ').replace(/^./, (c) => c.toUpperCase()) + '.'));
+
+  const html = `<div class="colm">${needsPanel(needs)}${briefPanel(t)}${continuePanel()}</div><div class="colm">${timelinePanel(t, runsToday)}${weekPanel(t)}</div>`;
+  const dash = $('dash');
+  if (S.homeAnimate) { S.homeAnimate = false; dash.innerHTML = html.replace(/class="colm"/g, 'class="colm stagger"'); dash._html = html; } // panels rise in once per visit
+  else setHtml(dash, html);
+}
+function needsPanel(items) {
+  const rows = items.slice(0, 4).map((it) => {
+    const b = bot(it.bot);
+    const tag = it.kind === 'mail' ? '<span class="tag hot">Urgent</span>' : it.kind === 'failed' ? '<span class="tag bad">Failed</span>' : `<span class="tag soft hide-sm">${esc(KIND[it.kind] || it.kind)}</span>`;
+    const go = it.link ? `<a class="btn" href="${esc(it.link)}" target="_blank" rel="noopener">Open</a>`
+      : it.kind === 'mail' && b ? `<button class="btn primary" data-open="${b.id}">Open</button>`
+      : it.file ? `<a class="btn" href="/api/file?path=${encodeURIComponent(it.file)}" target="_blank" rel="noopener">Open</a>`
+      : b ? `<button class="btn${it.kind === 'question' ? ' primary' : ''}" data-open="${b.id}">${it.kind === 'question' ? 'Reply' : 'Open'}</button>` : '';
+    return `<div class="li">${b ? av(b, 'sm') : icoAv(ICON.inbox, 'sm')}<span class="grow"><span class="t">${esc(it.title)}</span><span class="d">${esc(it.detail || '')}</span></span>${tag}${go}<button class="icon-btn x" data-dismiss="${esc(it.id)}" title="Mark done">${ICON.x}</button></div>`;
+  }).join('');
+  return `<div class="panel"><h2><span>Needs you${items.length ? `<span class="n">${items.length}</span>` : ''}</span><button data-goinbox="1">Inbox</button></h2>${rows || '<div class="empty">Nothing needs you right now.</div>'}</div>`;
+}
+function briefPanel(t) {
+  const br = t.brief; const chief = bot('chief'); if (!chief) return '';
+  return `<div class="panel brief"><h2><span style="display:flex;align-items:center;gap:8px">${mascot(chief, 18)}Brief from your ${esc(chief.name)}</span>${br ? `<span class="dim">${esc(when(br.at))}</span>` : ''}</h2>
+    ${br ? `<div class="more">${md(br.text.slice(0, 2200))}</div>` : `<div class="empty">No brief yet. It arrives every weekday morning, or ask for one now.</div>`}
+    <div class="actions">${br ? `<button class="btn" data-open="chief">Talk to the ${esc(chief.name)}</button>` : ''}<button class="btn${br ? '' : ' primary'}" data-ask="chief" data-text="Morning brief">${br ? 'New brief' : 'Brief me now'}</button></div></div>`;
+}
+function continuePanel() {
+  const seen = new Set();
+  const list = [...S.agents.values()].filter((a) => a.botId && !a.parentId && bot(a.botId) && a.botId !== 'chief' && a.lastResult).sort((a, b) => lastTs(b) - lastTs(a))
+    .filter((a) => !seen.has(a.botId) && seen.add(a.botId)).slice(0, 3);
+  if (!list.length) return '';
+  return `<div class="panel"><h2><span>Continue</span></h2>${list.map((a) => { const b = bot(a.botId);
+    return `<button class="li" data-open="${b.id}">${av(b, 'sm', botState(b.id))}<span class="grow"><span class="t">${esc(a.name.replace(/^\[scheduled\]\s*/, ''))}</span><span class="d">${esc(b.name)}: ${esc(plain(a.lastResult).slice(0, 110))}</span></span><span class="tm">${esc(when(lastTs(a)))}</span></button>`; }).join('')}</div>`;
+}
+function timelinePanel(t, runsToday) {
+  const ev = runsToday.map((r) => { const b = bot(r.bot);
+    return `<div class="e ${r.status === 'ok' ? 'done' : 'fail'}" data-open="${esc(r.bot)}"><time>${esc(r.time.slice(11, 16))}</time><span class="rail"><i></i></span><span class="w">${esc(b?.name || r.bot)}<span>${r.status === 'ok' ? `Finished in ${esc(secs(r.duration))}` : 'Failed: open to see why'}</span></span></div>`; });
+  for (const a of [...S.agents.values()].filter((x) => busy(x) && x.botId && bot(x.botId))) {
+    ev.push(`<div class="e now" data-open="${a.botId}"><time>Now</time><span class="rail"><i></i></span><span class="w">${esc(bot(a.botId).name)}<span>${esc(a.name)}</span></span></div>`);
+  }
+  for (const n of t.next.slice(0, 2)) { const b = bot(n.bot); const today = new Date(n.at).toDateString() === new Date().toDateString();
+    ev.push(`<div class="e next" data-open="${esc(n.bot)}"><time>${esc(today ? hhmm(n.at) : new Date(n.at).toLocaleDateString([], { weekday: 'short' }))}</time><span class="rail"><i></i></span><span class="w">${esc(b?.name || n.bot)}<span>${n.paused ? 'Paused · ' : ''}${esc(n.prompt)}</span></span></div>`); }
+  return `<div class="panel"><h2><span>Today</span><span class="dim">${esc(new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }))}</span></h2>${ev.length ? `<div class="tl">${ev.join('')}</div>` : '<div class="empty">Nothing has run yet. Scheduled agents work while your PC sleeps.</div>'}</div>`;
+}
+function weekPanel(t) {
+  const j = t.jobs; const seg = (n, total) => `<div class="seg">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const sent = j.sentThisWeek.length; const interviews = j.replies.filter((a) => a.status === 'Interview').length; const gym = t.habits.gymThisWeek;
+  const apps = j.online
+    ? `<div class="rw"><div class="k">Applications<b>${sent} sent${interviews ? ` · ${interviews} interview${interviews > 1 ? 's' : ''}` : ''}</b></div>${seg(sent, Math.max(5, sent))}<div class="legend">Goal 5 a week · ${j.drafts.length} draft${j.drafts.length === 1 ? '' : 's'} waiting${j.error ? ` · ${esc(j.error)}` : ''}</div></div>`
+    : `<div class="rw"><div class="k">Applications<b>Dossier is off</b></div><div class="quick"><button class="btn" id="startDossier">Start Dossier</button></div></div>`;
+  return `<div class="panel"><h2><span>This week</span></h2><div class="wk">${apps}
+    <div class="rw"><div class="k">Study<b>${t.study.streak}-day streak</b></div>${seg(t.study.daysThisWeek, 7)}<div class="legend">${t.study.doneToday ? 'Done today' : 'Not done today yet'} · ${t.study.daysThisWeek} of 7 days</div></div>
+    <div class="rw"><div class="k">Training<b>${gym} of 3</b></div>${seg(gym, Math.max(3, gym))}
+      <div class="quick"><button class="btn" data-habit="gym">Log gym</button><button class="btn" data-habit="run">Run</button><button class="btn" data-habit="reading">Reading</button><button class="btn" data-habit="sleep">8h sleep</button></div></div>
   </div></div>`;
 }
+async function homeSend() {
+  const box = $('homeInput'); const text = box.value.trim(); if (!text || !S.homeAgent) return;
+  const sb = $('homeSend'); sb.classList.add('fired'); FX.play('send');
+  box.value = ''; await askBot(S.homeAgent, text);
+}
+$('scroll').addEventListener('input', (e) => {
+  if (e.target.id !== 'homeInput') return;
+  e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 200) + 'px';
+  $('homeSend').disabled = !e.target.value.trim();
+});
+$('scroll').addEventListener('keydown', (e) => { if (e.target.id === 'homeInput' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); homeSend(); } });
+$('scroll').addEventListener('change', (e) => { if (e.target.id === 'homeAgent') { S.homeAgent = e.target.value; setHtml($('homeAv'), mascot(bot(S.homeAgent), 22)); $('homeInput').placeholder = `Message ${bot(S.homeAgent)?.name || ''}`; FX.play('toggle'); } });
 $('scroll').addEventListener('click', async (e) => {
   if (S.view.type !== 'today') return;
-  const ask = e.target.closest('[data-ask]'); if (ask) return askBot(ask.dataset.ask, ask.dataset.text, !!ask.dataset.new);
+  if (e.target.closest('#homeSend')) return homeSend();
+  if (e.target.closest('#homeMic')) return dictate($('homeInput'), e.target.closest('#homeMic'));
+  if (e.target.closest('[data-goinbox]')) return openInbox();
+  const dis = e.target.closest('[data-dismiss]');
+  if (dis) { await api('/api/inbox/dismiss', { method: 'POST', body: { id: dis.dataset.dismiss } }).catch((x) => toast(x.message)); FX.play('done'); S.inbox = (S.inbox || []).filter((i) => i.id !== dis.dataset.dismiss); S.inboxCount = S.inbox.length; renderList(); return renderToday(); }
+  const ask = e.target.closest('[data-ask]'); if (ask) { FX.play('send'); return askBot(ask.dataset.ask, ask.dataset.text, !!ask.dataset.new); }
   const open = e.target.closest('[data-open]'); if (open) return openBot(open.dataset.open);
   const h = e.target.closest('[data-habit]');
-  if (h) { try { await api('/api/habits', { method: 'POST', body: { habit: h.dataset.habit } }); toast(`Logged ${h.dataset.habit} for today`); S.today = null; loadToday(); } catch (x) { toast(x.message); } return; }
+  if (h) { try { await api('/api/habits', { method: 'POST', body: { habit: h.dataset.habit } }); FX.play('done'); toast(`Logged ${h.dataset.habit} for today`); S.today = null; loadToday(); } catch (x) { FX.play('error'); toast(x.message); } return; }
   if (e.target.id === 'startDossier') { e.target.disabled = true; e.target.textContent = 'Starting… (Docker can take a minute)'; api('/api/dossier/start', { method: 'POST' }).catch((x) => toast(x.message)); }
 });
 
@@ -1048,7 +1315,13 @@ async function deleteBotUI() {
 
 // ---------- inbox ----------
 const KIND = { draft: 'Draft to review', followup: 'Follow-up', linkedin: 'LinkedIn', push: 'Ready to push', question: 'Waiting for you', failed: 'Failed run', mail: 'Urgent email' };
-async function loadInboxCount() { try { S.inbox = await api('/api/inbox'); S.inboxCount = S.inbox.length; renderList(); } catch { /* ignore */ } }
+async function loadInboxCount() {
+  try {
+    const before = S.inboxCount ?? null; S.inbox = await api('/api/inbox'); S.inboxCount = S.inbox.length; renderList();
+    if (before !== null && S.inboxCount > before) { $('inboxBadge')?.classList.add('bump'); FX.play('receive'); }
+    if (S.view.type === 'today' && S.today) renderToday();
+  } catch { /* ignore */ }
+}
 async function openInbox() {
   setView({ type: 'inbox' }); $('foot').hidden = true; renderHead();
   $('scroll').innerHTML = '<div class="mg"><div class="muted">Loading…</div></div>';
@@ -1088,7 +1361,15 @@ async function loadMailState() {
 }
 function renderSettings() {
   const s = S.settings; const t = s.telegram;
+  const sw = (k, title, sub, disabled = false) => `<label class="switch"><span class="lbl"><b>${title}</b><span>${sub}</span></span><input type="checkbox" data-feel="${k}" ${FX.get(k) && !disabled ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="track"></span></label>`;
   $('scroll').innerHTML = `<div class="mg ed">
+    <section><h3>Feel</h3>
+      <div class="muted sm">How Orbit responds to you on this device. Saved in this browser only.</div>
+      ${sw('motion', 'Animations', 'Messages and panels ease in, robots react, buttons press. Off also stops every looping animation.')}
+      ${sw('sound', 'Sounds', 'Quiet cues for sending, replies, finished work and errors. Made in the browser, no audio files.')}
+      ${sw('haptics', 'Haptics', FX.canVibrate() ? 'Small vibrations on your phone for the same moments.' : 'Not supported in this browser. Works on Android phones.', !FX.canVibrate())}
+      <div class="actions"><button class="btn" data-sample="send">Try send</button><button class="btn" data-sample="receive">Try reply</button><button class="btn" data-sample="done">Try done</button><button class="btn" data-sample="error">Try error</button></div>
+    </section>
     <section><h3>Telegram: your bots on your phone</h3>
       <div class="muted sm">Talk to the Chief (or any bot) from Telegram and get the morning brief and alerts. Only chats you pair can use it. Your PC does the work, so it must be on or asleep.</div>
       <ol class="steps-list sm">
@@ -1124,6 +1405,7 @@ async function putSettings(patch, msg) {
 $('scroll').addEventListener('click', async (e) => {
   if (S.view.type !== 'settings') return;
   const t = e.target;
+  const smp = t.closest('[data-sample]'); if (smp) return FX.play(smp.dataset.sample);
   if (t.closest('#tgSave')) { const v = $('tgToken').value.trim(); if (!v) return toast('Paste the token from @BotFather first.'); return putSettings({ telegram: { token: v } }, 'Token saved. Now send the /start code to your bot.'); }
   if (t.closest('#tgTest')) { try { const r = await api('/api/settings/telegram/test', { method: 'POST' }); toast(`Connected to ${r.bot}${r.pairedChats ? ', test message sent' : ': now pair your chat'}`); } catch (x) { toast(x.message); } return; }
   if (t.closest('#tgNewCode')) { e.preventDefault(); return putSettings({ telegram: { newPairCode: true } }, 'New pairing code'); }
@@ -1135,6 +1417,7 @@ $('scroll').addEventListener('click', async (e) => {
 });
 $('scroll').addEventListener('change', (e) => {
   if (S.view.type !== 'settings') return;
+  if (e.target.dataset.feel) { FX.set(e.target.dataset.feel, e.target.checked); FX.play('toggle'); return; }
   if (e.target.dataset.tg) putSettings({ telegram: { [e.target.dataset.tg]: e.target.checked } });
   if (e.target.id === 'vLang') putSettings({ voice: { lang: e.target.value } }, 'Voice language saved');
   if (e.target.id === 'vSpeak') putSettings({ voice: { speak: e.target.checked } });
@@ -1142,6 +1425,7 @@ $('scroll').addEventListener('change', (e) => {
 
 // ---------- boot ----------
 $('newMission').innerHTML = ICON.plus; $('searchIco').innerHTML = ICON.search; $('send').innerHTML = ICON.send; $('attachBtn').innerHTML = ICON.clip; $('micBtn').innerHTML = ICON.mic;
+$('icoManage').innerHTML = ICON.gear; $('icoSettings').innerHTML = ICON.sliders;
 loadSettings(); loadInboxCount(); setInterval(loadInboxCount, 120000);
 connect();
 loadBots().then(() => { renderToday(); loadToday(); });

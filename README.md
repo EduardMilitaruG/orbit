@@ -35,6 +35,8 @@ practice, LinkedIn writing, training and hobbies. They work while my PC sleeps a
 - **Runs on its own.** Windows Task Scheduler wakes the PC, an agent runs, and the PC goes back to
   sleep only if I'm not using it.
 - **Reachable anywhere.** A Telegram bridge, voice input, file and photo attachments.
+- **Feels good to use.** A calm chat-first interface with small animations, synthesized sound cues and phone haptics for
+  sending, replies, finished work and errors. Each one can be switched off, and reduced-motion settings are respected.
 - **Shared memory.** Every agent reads the same "About me"; each also keeps its own notes.
 - **Safe by construction, not by promise.** Each agent is a headless Claude Code process with an explicit
   tool allow list and block list, only its own integrations, and narrow helper scripts instead of a shell.

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 
-const sidebarRow = (page, name) => page.locator('#list .row').filter({ hasText: name }).first();
+const sidebarRow = (page, name) => page.locator('aside .row').filter({ hasText: name }).first();
 
 test('opens on Today with the greeting and the team in the sidebar', async ({ page }) => {
   await page.goto('/');
@@ -12,24 +12,24 @@ test('opens on Today with the greeting and the team in the sidebar', async ({ pa
   await expect(page.locator('#list svg.m').first()).toBeVisible(); // robot avatars render
 });
 
-test('chatting with a bot shows the reply and updates the sidebar preview', async ({ page }) => {
+test('chatting with a bot shows the reply and lists the chat under Recent', async ({ page }) => {
   await page.goto('/');
   await sidebarRow(page, 'Assistant').click();
   await expect(page.locator('.head .title')).toHaveText('Assistant');
   await page.locator('#input').fill('What is the capital of Spain?');
   await page.locator('#send').click();
   await expect(page.locator('.bubble.user').last()).toHaveText('What is the capital of Spain?');
-  await expect(page.locator('.bubble.bot').last()).toHaveText('echo: What is the capital of Spain?');
-  await expect(sidebarRow(page, 'Assistant').locator('.pv')).toContainText('echo: What is the capital');
+  await expect(page.locator('.answer .body').last()).toHaveText('echo: What is the capital of Spain?');
+  await expect(page.locator('aside .row.recent').first()).toContainText('What is the capital of Spain?');
 });
 
-test('tool work is folded into a step card that expands', async ({ page }) => {
+test('tool work is folded into one line that expands', async ({ page }) => {
   await page.goto('/');
   await sidebarRow(page, 'Assistant').click();
   await page.locator('#input').fill('TOOL: check my habits');
   await page.keyboard.press('Enter');
   const card = page.locator('.card').last();
-  await expect(card).toContainText('Done · 1 step');
+  await expect(card.locator('.ch')).toContainText('Ran 1 step');
   await card.locator('.ch').click();
   await expect(card.locator('.step')).toContainText('habits.mjs stats');
 });
@@ -70,7 +70,7 @@ test('a new bot can be created, used and deleted from Manage bots', async ({ pag
   await sidebarRow(page, 'Garden Helper').click();
   await page.locator('#input').fill('When should I water basil?');
   await page.locator('#send').click();
-  await expect(page.locator('.bubble.bot').last()).toHaveText('echo: When should I water basil?');
+  await expect(page.locator('.answer .body').last()).toHaveText('echo: When should I water basil?');
 
   await sidebarRow(page, 'Manage bots').click();
   await page.locator('.mg-card').filter({ hasText: 'Garden Helper' }).click();
@@ -92,10 +92,34 @@ test('the inbox lists a bot waiting for an answer and can mark it done', async (
   await sidebarRow(page, 'Coach').click();
   await page.locator('#input').fill('ASK: plan my week');
   await page.locator('#send').click();
-  await expect(page.locator('.bubble.bot').last()).toHaveText('Which option do you prefer?');
+  await expect(page.locator('.answer .body').last()).toHaveText('Which option do you prefer?');
   await sidebarRow(page, 'Inbox').click();
   const item = page.locator('.in-item').filter({ hasText: 'Coach is waiting for your answer' });
   await expect(item).toBeVisible();
   await item.getByRole('button', { name: 'Done' }).click();
   await expect(item).toHaveCount(0);
+});
+
+test('Feel settings turn animations off and the choice survives a reload', async ({ page }) => {
+  await page.goto('/');
+  await sidebarRow(page, 'Settings').click();
+  await expect(page.locator('[data-feel="motion"]')).toBeChecked();
+  await page.locator('label.switch').filter({ hasText: 'Animations' }).click();
+  await expect(page.locator('html')).toHaveClass(/no-motion/);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/no-motion/);
+  const anim = await page.locator('#list svg.m .m-eyes').first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(anim).toBe('none');
+  await sidebarRow(page, 'Settings').click();
+  await page.locator('label.switch').filter({ hasText: 'Animations' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/no-motion/);
+});
+
+test('the home composer sends to the chosen agent', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#homeAgent').selectOption('assistant');
+  await page.locator('#homeInput').fill('Hello from home');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.head .title')).toHaveText('Assistant');
+  await expect(page.locator('.answer .body').last()).toHaveText('echo: Hello from home');
 });

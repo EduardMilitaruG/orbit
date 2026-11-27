@@ -38,7 +38,7 @@ const chat = (botId, name, model, turns) => {
     messages.push(msg('assistant', 'text', answer, ts + 9000));
   }
   const last = turns[turns.length - 1];
-  return { id, name, model, effort: '', cwd: join(box.dir, 'workspaces', `bot-${botId}`), permissionMode: 'acceptEdits', role: 'bot', parentId: null, botId, status: 'done', sessionId: randomUUID(), costUsd: 0, turns: turns.length, createdAt: turns[0][0], finishedAt: last[0] + 9000, lastResult: last[3], messages };
+  return { id, name: turns[0][1], model, effort: '', cwd: join(box.dir, 'workspaces', `bot-${botId}`), permissionMode: 'acceptEdits', role: 'bot', parentId: null, botId, status: 'done', sessionId: randomUUID(), costUsd: 0, turns: turns.length, createdAt: turns[0][0], finishedAt: last[0] + 9000, lastResult: last[3], messages };
 };
 const agents = [
   chat('chief', 'Chief of Staff', 'opus', [[at(8, 50), 'Morning brief', [['Bash', { command: 'node tools/army.mjs today' }, 'Jobs: 2 drafts, 1 interview, 1 screening. Study streak 4.']],
