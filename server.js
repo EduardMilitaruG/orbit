@@ -441,6 +441,7 @@ function notifyPhone(a) {
   }
   if (!/^Scheduled/.test(a.name)) return;
   if (a.status === 'done' && a.botId === 'chief' && s.pushBrief) telegram.broadcast(`Morning brief\n\n${a.lastResult}`);
+  else if (a.status === 'done' && bot?.pushScheduled) telegram.broadcast(`${name}\n\n${a.lastResult || '(no answer)'}`);
   else if (a.status !== 'done' && s.pushFailures) telegram.broadcast(`Scheduled run failed: ${name} (${a.status}). Open the dashboard to see why.`);
 }
 
