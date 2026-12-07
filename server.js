@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const life = require('./lib/life');
 const manage = require('./lib/manage');
 const extras = require('./lib/extras');
+const routine = require('./lib/routine');
 const { createTelegram } = require('./lib/telegram');
 
 // Settings: config.json next to this file (env vars override it).
@@ -100,7 +101,7 @@ ${text || '(empty)'}
 
 YOUR OWN NOTES (only you see these; keep them useful)
 ${notes || '(none yet)'}
-To add one: node ${MEMORY_TOOL} note "<short note>"  for things only you need next time (their current level, what you tried, what worked, open threads). Shared facts about Eduard go in shared memory instead.
+To add one: node ${MEMORY_TOOL} note "<short note>"  for things only you need next time (their current level, what you tried, what worked, open threads). Shared facts about the user go in shared memory instead.
 
 ATTACHMENTS: when a message mentions an attached file path, open it with the Read tool (images and PDFs included) before answering.
 
@@ -657,6 +658,18 @@ const server = http.createServer(async (req, res) => {
       const b = await readBody(req);
       try { return json(res, 200, life.addHabit(b.habit, b.note)); } catch (e) { return json(res, 400, { error: e.message }); }
     }
+    // ---------- routine: daily check-in, score, week ----------
+    if (p === '/api/routine' && req.method === 'GET') {
+      try { routine.fillMissing(); return json(res, 200, routine.status()); } catch (e) { return json(res, 500, { error: e.message }); }
+    }
+    if (p === '/api/routine/checkin' && req.method === 'POST') {
+      const b = await readBody(req);
+      try { const r = routine.checkin({ ...b, via: 'dashboard' }); broadcast('routine', r.status); return json(res, 200, r); } catch (e) { return json(res, 400, { error: e.message }); }
+    }
+    if (p === '/api/routine/sunday' && req.method === 'POST') {
+      const b = await readBody(req);
+      try { routine.logSundayArt(b.what, b.lines); const s = routine.status(); broadcast('routine', s); return json(res, 200, { ok: true }); } catch (e) { return json(res, 400, { error: e.message }); }
+    }
     if (p === '/api/commander' && req.method === 'POST') {
       const b = await readBody(req);
       if (!b.goal?.trim()) return json(res, 400, { error: 'goal required' });
@@ -699,12 +712,28 @@ server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') { console.log(`Port ${PORT} already in use. Orbit is probably already running.`); process.exit(0); }
   throw e;
 });
+// Routine clock: log 0/5 for days with no report, and nudge at check-in time (Inbox always, Telegram if paired).
+function startRoutineClock() {
+  let nudged = '';
+  const tick = () => {
+    try {
+      routine.fillMissing();
+      const s = routine.status();
+      if (s.checkinDue && nudged !== s.day) {
+        nudged = s.day; broadcast('routine', s);
+        telegram.broadcast(`Check-in for ${s.dayName} ${s.day}. Reply here or in Orbit:\nScore: X/5\nDone: …\nMissed: … / Why: …\nTomorrow's first task: …\nIT apps: N · Other apps: N · GF: yes/no · €: N`).catch(() => {});
+      }
+    } catch (e) { console.log(`routine: ${e.message}`); }
+  };
+  tick(); setInterval(tick, 60000);
+}
 server.listen(PORT, HOST, () => {
   console.log(`[${new Date().toLocaleString()}] started`);
   console.log(`\n  Orbit running at http://localhost:${PORT}`);
   console.log(`  Claude Code: ${CLAUDE.cmd}`);
   console.log(`  Max parallel workers: ${MAX_PARALLEL}  (set MAX_PARALLEL to change)\n`);
   telegram.start(); // idle until a bot token is set in Settings
+  startRoutineClock();
   // Bring Docker + Dossier up with the dashboard (after a reboot Docker Desktop doesn't start itself).
   if (CONFIG.autoStartDossier !== false) {
     life.ensureDossier((m) => console.log(`  ${m}`)).catch((e) => console.log(`  Dossier auto-start failed: ${e.message}`));

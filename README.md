@@ -18,18 +18,23 @@ practice, LinkedIn writing, training and hobbies. They work while my PC sleeps a
 
 | Agent | What it does for me |
 |---|---|
-| **Chief of Staff** | The one I talk to. Plans the day, delegates, logs habits, morning brief and weekly scorecard |
+| **Chief of Staff** | The one I talk to and my accountability lead: nightly check-in, score, Saturday review, morning brief, delegation |
 | **Assistant** | Everyday questions and current facts from the web, with sources |
 | **Mail** | Reads my inbox (read-only), summarises it and sorts it by priority |
 | **Job Hunter** | Finds and scores jobs, drafts applications in my job tracker, follow-ups |
-| **LinkedIn Writer** | Honest posts in Spanish and English, built from my real work |
-| **Coach** | Home training plan, nutrition, grooming, social confidence |
-| **Hobbies** | Chess and Rubik's cube lessons, books, art and auction research |
-| **Mentor** | Daily 15-minute drill and portfolio work that teaches while it builds |
+| **CV & LinkedIn** | Checks every line of my CV and LinkedIn against real facts and rewrites what is inflated |
+| **Body coach** | Daily home workout with progression, nutrition, skin and hair, the Saturday body check |
+| **Culture** | Reading (a book a month), one piece of art every Sunday with three lines about it |
+| **Mentor** | Study drills for my certification and languages, and honest fixes to my portfolio |
 | **Interview Coach** | Prep packs for real applications and mock interviews in two languages |
 
 ## What makes it work
 
+- **Everything runs around one routine.** A fixed day with scored blocks (two deep-work blocks, training,
+  reading, discipline), a nightly check-in from the dashboard or chat, and a Saturday review against weekly
+  targets. No report counts as 0/5, two bad days in a row stop everything until the routine is fixed, and the
+  weekly verdict is computed from the log, so it can't be talked up. The agents' schedules are built around
+  the same day: drafts and the brief are ready before the first deep-work block, the workout plan before training.
 - **One conversation per agent, one place for everything.** A dashboard with each agent's thread, a
   Today view (jobs, learning, habits, schedule), and an Inbox of everything waiting for me.
 - **Runs on its own.** Windows Task Scheduler wakes the PC, an agent runs, and the PC goes back to

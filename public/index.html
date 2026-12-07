@@ -261,6 +261,57 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .seg i{flex:1;border-radius:3px;background:var(--raise2);transition:background-color .4s var(--ease)}
 .seg i.on{background:var(--sub)}.seg i.hi{background:var(--white)}
 .legend{font-size:12px;color:var(--muted)}
+/* routine: check-in, score, blocks */
+#checkin{width:min(1040px,100%);margin-top:30px}
+#checkin:empty{display:none}
+.ck{background:var(--raise);border:1px solid var(--hair2);border-radius:22px;padding:18px 20px}
+.ck.due{border-color:rgba(245,166,35,.45);box-shadow:0 0 0 4px rgba(245,166,35,.06)}
+.ck-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ck-hd h2{margin:0;font-size:17px;font-weight:500;color:var(--white)}
+.ck-hd .dim{font-size:13px}
+.ck-score{margin-left:auto;font-size:28px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums;line-height:1}
+.ck-score small{font-size:14px;color:var(--muted);font-weight:400}
+.ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+.ck-grid .switch{padding:8px 0;border-bottom:1px solid var(--hair)}
+.ck-nums{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.ck-nums label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.ck-nums input{width:92px;height:38px;background:var(--sunk);border:1px solid var(--hair2);border-radius:12px;padding:0 12px;color:var(--white);font-size:15px;font-variant-numeric:tabular-nums;outline:none}
+.ck-nums input:focus,.ck-text textarea:focus{border-color:var(--hair3)}
+.ck-text{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ck-text label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.ck-text textarea{background:var(--sunk);border:1px solid var(--hair2);border-radius:12px;padding:9px 12px;color:var(--text);resize:vertical;min-height:42px;outline:none;font-size:14px}
+.ck-text .wide{grid-column:1/-1}
+.ck-foot{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:14px}
+.ck-foot .dim{margin-right:auto;font-size:12.5px}
+.ck-done{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.ck-done .pts{display:flex;gap:6px;flex-wrap:wrap}
+.ck-done .first{flex-basis:100%;color:var(--sub);font-size:14px}
+.ck-done .first b{color:var(--white);font-weight:500}
+.ptag{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--hair2);color:var(--muted)}
+.ptag.on{background:var(--raise2);color:var(--white);border-color:var(--hair3)}
+.banner{width:min(1040px,100%);margin-top:22px;border-radius:18px;padding:13px 16px;display:flex;gap:12px;align-items:center;font-size:14px}
+.banner.stop{background:rgba(240,113,113,.1);border:1px solid rgba(240,113,113,.35);color:#f7c0c0}
+.banner b{color:var(--white);font-weight:600}
+.banner .btn{margin-left:auto}
+.bars{display:flex;gap:6px;align-items:flex-end;height:54px;margin:8px 0 6px}
+.bars .b{flex:1;display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--muted)}
+.bars .b i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--sub);min-height:3px;transition:height .4s var(--ease)}
+.bars .b.low i{background:var(--red)}.bars .b.hi i{background:var(--white)}.bars .b.none i{background:var(--raise2)}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;padding:4px 0 8px}
+.kpi div{display:grid}.kpi b{font-size:20px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums;line-height:1.2}.kpi span{font-size:12px;color:var(--muted)}
+.blk{display:grid;grid-template-columns:96px 14px 1fr;gap:8px;align-items:start;font-size:13.5px}
+.blk time{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px;font-size:12.5px}
+.blk .w{padding-bottom:9px;min-width:0}.blk .w span{display:block;color:var(--muted);font-size:12.5px}
+.blk .pt{font-size:11px;color:var(--muted);border:1px solid var(--hair2);border-radius:999px;padding:0 7px;margin-left:6px}
+.blk.past{opacity:.55}
+.blk.now .w{color:var(--white)}.blk.now .w b{color:var(--white)}
+.blk.now .rail i{background:var(--green);border-color:var(--green);animation:breathe 1.6s var(--ease) infinite alternate}
+.blk.earned .pt{background:rgba(127,212,168,.12);color:var(--green);border-color:transparent}
+.dl{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--hair);font-size:13.5px}
+.dl:first-of-type{border-top:0}
+.dl time{color:var(--muted);flex:none;width:70px;font-variant-numeric:tabular-nums;font-size:12.5px}
+.dl .late{color:var(--red)}.dl .soon{color:var(--hot)}
+@media (max-width:860px){.ck-grid,.ck-text{grid-template-columns:1fr}.ck-score{font-size:22px}}
 .quick{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
 .quick .btn{height:30px;padding:0 11px;font-size:12.5px}
 .ok{color:var(--green)}.bad{color:var(--red)}
@@ -610,7 +661,8 @@ const sessionsOf = (botId) => [...S.agents.values()].filter((a) => a.botId === b
 
 // ---------- data ----------
 async function loadBots() { try { S.bots = await api('/api/bots'); } catch { /* keep */ } renderList(); }
-async function loadToday() { try { S.today = await api('/api/today'); } catch { /* offline */ } if (S.view.type === 'today') renderToday(); }
+async function loadToday() { try { S.today = await api('/api/today'); } catch { /* offline */ } await loadRoutine(false); if (S.view.type === 'today') renderToday(); }
+async function loadRoutine(render = true) { try { S.routine = await api('/api/routine'); } catch { /* offline */ } if (render && S.view.type === 'today') renderToday(); }
 async function ensureMsgs(ids) {
   await Promise.all(ids.filter((id) => !S.msgs.has(id)).map(async (id) => { try { S.msgs.set(id, await api(`/api/agents/${id}/messages`)); } catch { S.msgs.set(id, []); } }));
 }
@@ -638,6 +690,7 @@ function connect() {
   es.addEventListener('removed', (e) => { S.agents.delete(JSON.parse(e.data).id); renderList(); rerender(); });
   es.addEventListener('usage', (e) => { S.usage = JSON.parse(e.data); renderFoot(); });
   es.addEventListener('stats', (e) => { S.stats = JSON.parse(e.data); renderFoot(); });
+  es.addEventListener('routine', (e) => { S.routine = JSON.parse(e.data); if (S.view.type === 'today') renderToday(); loadInboxCount(); });
   es.addEventListener('bots', () => { loadBots(); });
   es.addEventListener('dossier', (e) => { const d = JSON.parse(e.data); toast(d.online ? 'Dossier is up' : `Dossier: ${d.error}`); loadBots(); S.today = null; loadToday(); });
   es.onerror = () => { $('slots').textContent = 'reconnecting…'; };
@@ -996,7 +1049,7 @@ async function askBot(id, text, newChat = false) {
 }
 
 // ---------- today (home): greeting, one composer, then what needs you and what happened ----------
-const HOME_SHORTCUTS = [['mail', 'Triage my new emails', 'Triage my mail'], ['interview', 'Start a mock interview', 'Mock interview'], ['mentor', "Start today's drill", "Today's drill"], ['coach', 'I trained today', 'I trained today']];
+const HOME_SHORTCUTS = [['mail', 'Triage my new emails', 'Triage my mail'], ['interview', 'Start a mock interview', 'Mock interview'], ['mentor', "Start today's drill", "Today's drill"], ['lookmax', "What's today's session?", "Today's session"]];
 const secs = (d) => { const n = parseInt(d, 10); return Number.isFinite(n) ? (n >= 60 ? `${Math.floor(n / 60)}m ${String(n % 60).padStart(2, '0')}s` : `${n}s`) : ''; };
 const hhmm = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 function renderToday() {
@@ -1008,7 +1061,7 @@ function renderToday() {
       <div class="composer" id="homeComposer"><textarea id="homeInput" rows="1" placeholder="Ask anything, or tell an agent what to do"></textarea>
         <div class="crow"><label class="who" title="Who answers"><span id="homeAv" style="display:grid"></span><select id="homeAgent" aria-label="Agent"></select></label><span class="grow"></span>
           <button class="icon-btn cbtn" id="homeMic" title="Speak">${ICON.mic}</button><button class="send" id="homeSend" disabled title="Send">${ICON.send}</button></div></div>
-      <div class="chips" id="homeChips"></div><div class="dash" id="dash"></div></div>`;
+      <div class="chips" id="homeChips"></div><div id="stopBanner"></div><div id="checkin"></div><div class="dash" id="dash"></div></div>`;
   }
   const hour = new Date().getHours(); const who = S.settings?.userName ? `, ${S.settings.userName}` : '';
   setHtml($('hello'), `${hour < 12 ? 'Good morning' : hour < 20 ? 'Good afternoon' : 'Good evening'}${esc(who)}.`);
@@ -1022,7 +1075,8 @@ function renderToday() {
   const ran = new Set(runsToday.map((r) => r.bot)).size;
   setHtml($('helloSub'), esc([ran ? `${ran} agent${ran > 1 ? 's' : ''} ran today` : 'No scheduled runs yet today', needs.length ? `${needs.length} thing${needs.length > 1 ? 's' : ''} need${needs.length > 1 ? '' : 's'} you` : 'nothing needs you'].join('. ').replace(/^./, (c) => c.toUpperCase()) + '.'));
 
-  const html = `<div class="colm">${needsPanel(needs)}${briefPanel(t)}${continuePanel()}</div><div class="colm">${timelinePanel(t, runsToday)}${weekPanel(t)}</div>`;
+  renderRoutine();
+  const html = `<div class="colm">${needsPanel(needs.filter((i) => i.kind !== 'checkin'))}${blocksPanel()}${briefPanel(t)}</div><div class="colm">${scorePanel()}${routineWeekPanel()}${deadlinesPanel()}${timelinePanel(t, runsToday)}</div>`;
   const dash = $('dash');
   if (S.homeAnimate) { S.homeAnimate = false; dash.innerHTML = html.replace(/class="colm"/g, 'class="colm stagger"'); dash._html = html; } // panels rise in once per visit
   else setHtml(dash, html);
@@ -1045,14 +1099,6 @@ function briefPanel(t) {
     ${br ? `<div class="more">${md(br.text.slice(0, 2200))}</div>` : `<div class="empty">No brief yet. It arrives every weekday morning, or ask for one now.</div>`}
     <div class="actions">${br ? `<button class="btn" data-open="chief">Talk to the ${esc(chief.name)}</button>` : ''}<button class="btn${br ? '' : ' primary'}" data-ask="chief" data-text="Morning brief">${br ? 'New brief' : 'Brief me now'}</button></div></div>`;
 }
-function continuePanel() {
-  const seen = new Set();
-  const list = [...S.agents.values()].filter((a) => a.botId && !a.parentId && bot(a.botId) && a.botId !== 'chief' && a.lastResult).sort((a, b) => lastTs(b) - lastTs(a))
-    .filter((a) => !seen.has(a.botId) && seen.add(a.botId)).slice(0, 3);
-  if (!list.length) return '';
-  return `<div class="panel"><h2><span>Continue</span></h2>${list.map((a) => { const b = bot(a.botId);
-    return `<button class="li" data-open="${b.id}">${av(b, 'sm', botState(b.id))}<span class="grow"><span class="t">${esc(a.name.replace(/^\[scheduled\]\s*/, ''))}</span><span class="d">${esc(b.name)}: ${esc(plain(a.lastResult).slice(0, 110))}</span></span><span class="tm">${esc(when(lastTs(a)))}</span></button>`; }).join('')}</div>`;
-}
 function timelinePanel(t, runsToday) {
   const ev = runsToday.map((r) => { const b = bot(r.bot);
     return `<div class="e ${r.status === 'ok' ? 'done' : 'fail'}" data-open="${esc(r.bot)}"><time>${esc(r.time.slice(11, 16))}</time><span class="rail"><i></i></span><span class="w">${esc(b?.name || r.bot)}<span>${r.status === 'ok' ? `Finished in ${esc(secs(r.duration))}` : 'Failed: open to see why'}</span></span></div>`; });
@@ -1063,18 +1109,95 @@ function timelinePanel(t, runsToday) {
     ev.push(`<div class="e next" data-open="${esc(n.bot)}"><time>${esc(today ? hhmm(n.at) : new Date(n.at).toLocaleDateString([], { weekday: 'short' }))}</time><span class="rail"><i></i></span><span class="w">${esc(b?.name || n.bot)}<span>${n.paused ? 'Paused · ' : ''}${esc(n.prompt)}</span></span></div>`); }
   return `<div class="panel"><h2><span>Today</span><span class="dim">${esc(new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }))}</span></h2>${ev.length ? `<div class="tl">${ev.join('')}</div>` : '<div class="empty">Nothing has run yet. Scheduled agents work while your PC sleeps.</div>'}</div>`;
 }
-function weekPanel(t) {
-  const j = t.jobs; const seg = (n, total) => `<div class="seg">${Array.from({ length: total }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
-  const sent = j.sentThisWeek.length; const interviews = j.replies.filter((a) => a.status === 'Interview').length; const gym = t.habits.gymThisWeek;
-  const apps = j.online
-    ? `<div class="rw"><div class="k">Applications<b>${sent} sent${interviews ? ` · ${interviews} interview${interviews > 1 ? 's' : ''}` : ''}</b></div>${seg(sent, Math.max(5, sent))}<div class="legend">Goal 5 a week · ${j.drafts.length} draft${j.drafts.length === 1 ? '' : 's'} waiting${j.error ? ` · ${esc(j.error)}` : ''}</div></div>`
-    : `<div class="rw"><div class="k">Applications<b>Dossier is off</b></div><div class="quick"><button class="btn" id="startDossier">Start Dossier</button></div></div>`;
-  return `<div class="panel"><h2><span>This week</span></h2><div class="wk">${apps}
-    <div class="rw"><div class="k">Study<b>${t.study.streak}-day streak</b></div>${seg(t.study.daysThisWeek, 7)}<div class="legend">${t.study.doneToday ? 'Done today' : 'Not done today yet'} · ${t.study.daysThisWeek} of 7 days</div></div>
-    <div class="rw"><div class="k">Training<b>${gym} of 3</b></div>${seg(gym, Math.max(3, gym))}
-      <div class="quick"><button class="btn" data-habit="gym">Log gym</button><button class="btn" data-habit="run">Run</button><button class="btn" data-habit="reading">Reading</button><button class="btn" data-habit="sleep">8h sleep</button></div></div>
-  </div></div>`;
+// ---------- routine on the home screen: stop banner, check-in, score, week, blocks, deadlines ----------
+const PKEYS = ['dw1', 'dw2', 'body', 'mind', 'discipline'];
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+function renderRoutine() {
+  const r = S.routine; const box = $('checkin'); if (!box) return;
+  setHtml($('stopBanner'), r?.stopRule ? `<div class="banner stop"><span><b>Two days under 3/5.</b> Stop. Say what broke before anything new: no new plans, tools or projects until the routine runs again.</span><button class="btn" data-open="chief">Talk to the Chief</button></div>` : '');
+  if (!r) return setHtml(box, '');
+  // Only rebuild the form when its state changes, so periodic refreshes never wipe what you typed.
+  const key = `${r.day}|${r.started}|${r.loggedToday}|${!!S.ckEdit}|${r.isSunday}|${r.week?.sundayArt}`;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key; box._html = null;
+  if (!r.started) { box.innerHTML = `<div class="ck"><div class="ck-hd"><h2>${r.startDate ? `The routine starts ${esc(new Date(r.startDate + 'T12:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }))}` : 'No routine set yet'}</h2><span class="dim">Check-in every evening at ${esc(r.checkinAt)}. No report = 0/5.</span></div></div>`; return; }
+  if (r.isSunday) {
+    const done = r.week?.sundayArt;
+    box.innerHTML = `<div class="ck"><div class="ck-hd"><h2>Sunday: off</h2><span class="dim">One piece of art and 3 lines about it.</span></div>${done ? '<div class="ck-done"><span class="ptag on">Logged</span><span class="dim">Enjoy the rest of the day.</span></div>' : `<div class="ck-text"><label class="wide">What was it (film, album, museum)<textarea id="artWhat" rows="1"></textarea></label><label class="wide">Three lines about it<textarea id="artLines" rows="3"></textarea></label></div><div class="ck-foot"><button class="btn primary" id="artSave">Log it</button></div>`}</div>`;
+    return;
+  }
+  const e = r.entry && !r.entry.auto ? r.entry : null;
+  if (e && !S.ckEdit) {
+    box.innerHTML = `<div class="ck"><div class="ck-hd"><h2>Checked in for ${esc(r.dayName)}</h2><span class="dim">${esc(e.source)}</span><span class="ck-score">${e.score}<small>/5</small></span></div>
+      <div class="ck-done"><div class="pts">${PKEYS.map((k) => `<span class="ptag ${e.points[k] ? 'on' : ''}">${esc(r.labels[k])}</span>`).join('')}</div>
+      <span class="dim">IT ${e.it} · other ${e.other} · GF ${e.gf ? 'yes' : 'no'} · € ${e.eur}</span><button class="btn" id="ckEdit" style="margin-left:auto">Edit</button>
+      ${e.first && e.first !== '-' ? `<div class="first">Tomorrow's first task: <b>${esc(e.first)}</b></div>` : ''}</div></div>`;
+    return;
+  }
+  const v = e || {}; const p = v.points || {};
+  const y = r.yesterday; const askBed = y && !y.auto && y.points.discipline && y.date !== r.day;
+  const sw = (k) => `<label class="switch"><span class="lbl"><b>${esc(r.labels[k])}</b></span><input type="checkbox" data-pt="${k}" ${p[k] ? 'checked' : ''}><span class="track"></span></label>`;
+  box.innerHTML = `<div class="ck${r.checkinDue ? ' due' : ''}"><div class="ck-hd"><h2>Check-in · ${esc(r.dayName)} ${esc(r.day.slice(8))}</h2><span class="dim">${r.checkinDue ? 'Due now. No report = 0/5.' : `Due at ${esc(r.checkinAt)}. You can fill it in any time.`}</span><span class="ck-score" id="ckScore">0<small>/5</small></span></div>
+    <div class="ck-grid">${PKEYS.map(sw).join('')}${askBed ? `<label class="switch"><span class="lbl"><b>Last night: in bed by 00:00</b><span>Unticking removes yesterday's discipline point</span></span><input type="checkbox" id="ckBed" checked><span class="track"></span></label>` : ''}</div>
+    <div class="ck-nums"><label>IT apps<input type="number" min="0" max="100" id="ckIt" value="${v.it ?? 0}"></label><label>Other apps<input type="number" min="0" max="100" id="ckOther" value="${v.other ?? 0}"></label><label>€ earned<input type="number" min="0" step="0.01" id="ckEur" value="${v.eur ?? 0}"></label>
+      <label class="switch" style="align-self:end;padding-left:8px"><span class="lbl"><b>${esc((r.week?.totals?.gf?.label || "Days with partner").replace(/^Days with/, "Time with"))}</b></span><input type="checkbox" id="ckGf" ${v.gf ? 'checked' : ''}><span class="track"></span></label></div>
+    <div class="ck-text"><label>Done<textarea id="ckDone" rows="2">${esc(v.done && v.done !== '-' ? v.done : '')}</textarea></label><label>Missed and why<textarea id="ckMissed" rows="2">${esc([v.missed, v.why].filter((x) => x && x !== '-').join(' / '))}</textarea></label>
+      <label class="wide">Tomorrow's first task<textarea id="ckFirst" rows="1">${esc(v.first && v.first !== '-' ? v.first : '')}</textarea></label></div>
+    <div class="ck-foot"><span class="dim">"I'll do it tomorrow" is not done. Log what happened.</span>${S.ckEdit ? '<button class="btn" id="ckCancel">Cancel</button>' : ''}<button class="btn primary" id="ckSave">Log check-in</button></div></div>`;
+  ckPreview();
 }
+function ckPreview() { const n = document.querySelectorAll('#checkin [data-pt]:checked').length; const el = $('ckScore'); if (el) el.innerHTML = `${n}<small>/5</small>`; }
+async function ckSave() {
+  const first = $('ckFirst').value.trim(); if (!first) { FX.play('error'); toast("Write tomorrow's first task."); return $('ckFirst').focus(); }
+  const [missed, ...why] = $('ckMissed').value.split(' / ');
+  const body = { date: S.routine.day, points: Object.fromEntries(PKEYS.map((k) => [k, !!document.querySelector(`#checkin [data-pt="${k}"]`)?.checked])),
+    it: $('ckIt').value, other: $('ckOther').value, eur: $('ckEur').value, gf: $('ckGf').checked, done: $('ckDone').value, missed, why: why.join(' / '), first };
+  if ($('ckBed')) body.bedLastNight = $('ckBed').checked;
+  $('ckSave').disabled = true;
+  try {
+    const r = await api('/api/routine/checkin', { method: 'POST', body });
+    S.routine = r.status; S.ckEdit = false; FX.play(r.entry.score >= 4 ? 'done' : r.entry.score >= 3 ? 'receive' : 'error');
+    toast(`Logged ${r.entry.score}/5${r.split ? (r.split.needsHomeAmount ? '. Tell the Chief the fixed amount for home.' : ` · fund +${r.split.toFund} €`) : ''}`);
+    renderToday(); loadInboxCount();
+  } catch (x) { FX.play('error'); toast(x.message); $('ckSave').disabled = false; }
+}
+function scorePanel() {
+  const r = S.routine; if (!r || !r.started) return '';
+  const bars = [...r.recent].reverse().map((d) => `<div class="b ${!d.logged ? 'none' : d.score < 3 ? 'low' : d.score >= 4 ? 'hi' : ''}" title="${esc(d.date)}: ${d.score}/5${d.logged ? '' : ' (no report)'}"><i style="height:${Math.max(3, d.score * 9)}px"></i>${esc(new Date(d.date + 'T12:00').toLocaleDateString([], { weekday: 'narrow' }))}</div>`).join('');
+  return `<div class="panel"><h2><span>Score</span><span class="dim">Last ${r.recent.length} days</span></h2>${bars ? `<div class="bars">${bars}</div>` : '<div class="empty">No days scored yet.</div>'}
+    <div class="kpi"><div><b>${r.streak}</b><span>day streak</span></div><div><b>${r.week.totals.avg.value}</b><span>week average (goal ${r.week.totals.avg.target})</span></div>${r.streak < r.featureGate.needed ? `<div><b>${r.featureGate.have}/${r.featureGate.needed}</b><span>days before new features</span></div>` : ''}</div></div>`;
+}
+function routineWeekPanel() {
+  const r = S.routine; if (!r || !r.started) return '';
+  const w = r.week; const seg = (v, t) => `<div class="seg">${Array.from({ length: Math.max(t, v) }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</div>`;
+  const rows = Object.entries(w.totals).filter(([k, x]) => k !== 'avg' && x.target > 0).map(([, x]) => `<div class="rw"><div class="k">${esc(x.label)}<b>${x.value} / ${x.target}</b></div>${seg(x.value, x.target)}</div>`).join('');
+  return `<div class="panel"><h2><span>This week</span><span class="dim">${w.complete ? esc(w.verdict) : 'Mon to Sat'}</span></h2><div class="wk">${rows}</div>${w.leak ? `<div class="legend" style="padding:8px 0 6px">Biggest gap: ${esc(w.leak.label)} (${w.leak.value}/${w.leak.target})</div>` : ''}</div>`;
+}
+function deadlinesPanel() {
+  const r = S.routine; if (!r?.deadlines?.length) return '';
+  return `<div class="panel"><h2><span>Deadlines</span></h2>${r.deadlines.map((d) => `<div class="dl"><time>${esc(new Date(d.date + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' }))}</time><span class="${d.daysLeft < 0 ? 'late' : d.daysLeft <= 3 ? 'soon' : ''}">${esc(d.text)}${d.daysLeft < 0 ? ` (${-d.daysLeft} days late)` : d.daysLeft <= 3 ? ` (${d.daysLeft === 0 ? 'today' : `${d.daysLeft} days`})` : ''}</span></div>`).join('')}</div>`;
+}
+function blocksPanel() {
+  const r = S.routine; if (!r?.blocks?.length) return '';
+  const n = nowMin(); const e = r.entry && !r.entry.auto ? r.entry : null; const isToday = r.day === r.today;
+  const rows = r.blocks.map((b) => {
+    const s = toMin(b.start); let end = toMin(b.end); if (end <= s) end += 1440;
+    const state = !isToday ? '' : n >= s && n < end ? 'now' : n >= end ? 'past' : '';
+    return `<div class="blk ${state}${b.point && e?.points?.[b.point] ? ' earned' : ''}"><time>${esc(b.start)}–${esc(b.end)}</time><span class="rail"><i></i></span><span class="w"><b style="font-weight:500">${esc(b.name)}</b>${b.point ? `<span class="pt">+1</span>` : ''}<span>${esc(b.rule)}</span></span></div>`;
+  }).join('');
+  return `<div class="panel"><h2><span>Today's routine</span><span class="dim">${esc(r.dayName)}</span></h2><div class="tl">${rows}</div></div>`;
+}
+$('scroll').addEventListener('change', (e) => { if (e.target.closest('#checkin [data-pt]')) { ckPreview(); FX.play('toggle'); } });
+$('scroll').addEventListener('click', async (e) => {
+  if (S.view.type !== 'today') return;
+  if (e.target.closest('#ckSave')) return ckSave();
+  if (e.target.closest('#ckEdit')) { S.ckEdit = true; return renderRoutine(); }
+  if (e.target.closest('#ckCancel')) { S.ckEdit = false; return renderRoutine(); }
+  if (e.target.closest('#artSave')) {
+    try { await api('/api/routine/sunday', { method: 'POST', body: { what: $('artWhat').value, lines: $('artLines').value } }); FX.play('done'); toast('Sunday art logged'); loadRoutine(); } catch (x) { FX.play('error'); toast(x.message); }
+  }
+});
 async function homeSend() {
   const box = $('homeInput'); const text = box.value.trim(); if (!text || !S.homeAgent) return;
   const sb = $('homeSend'); sb.classList.add('fired'); FX.play('send');

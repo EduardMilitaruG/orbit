@@ -1,0 +1,41 @@
+{
+  "_about": "Template for data/routine/config.json (copied there on first use; that copy is personal and git-ignored). Times are local, 24h. Set startDate (YYYY-MM-DD) to begin: nothing is scored before it.",
+  "startDate": null,
+  "checkinAt": "23:30",
+  "reviewAt": "Saturday 20:00",
+  "featureGateDays": 7,
+  "freezeUntil": null,
+  "points": {
+    "weekday": { "dw1": "Deep work 1 (2h career)", "dw2": "Deep work 2 (1.5h projects)", "body": "Workout", "mind": "30 min reading", "discipline": "No scrolling before 20:00 + bed by 00:00" },
+    "saturday": { "dw1": "Deep work (1 block)", "dw2": "Weekly review at 20:00", "body": "Workout", "mind": "30 min reading", "discipline": "No scrolling before 20:00 + bed by 00:00" }
+  },
+  "targets": { "itApps": 5, "otherApps": 10, "otherAppsUntilHired": true, "trainingDays": 6, "readingDays": 5, "gfDays": 3, "gfLabel": "Days with partner", "avgScore": 4 },
+  "blocks": {
+    "weekday": [
+      { "start": "08:30", "end": "08:45", "name": "Wake up", "rule": "No phone yet" },
+      { "start": "08:45", "end": "10:00", "name": "Morning commitments", "rule": "Protein breakfast" },
+      { "start": "10:15", "end": "12:15", "name": "Deep work 1: career", "rule": "Applications first, then study", "point": "dw1" },
+      { "start": "12:15", "end": "13:30", "name": "Walk", "rule": "Outside" },
+      { "start": "13:30", "end": "14:15", "name": "Lunch", "rule": "Hit protein" },
+      { "start": "14:15", "end": "14:45", "name": "Nap", "rule": "30 min max, alarm set" },
+      { "start": "15:00", "end": "16:30", "name": "Deep work 2: projects", "rule": "CV, portfolio, practice, follow-ups", "point": "dw2" },
+      { "start": "16:30", "end": "17:00", "name": "Mind", "rule": "30 min reading, phone in another room", "point": "mind" },
+      { "start": "17:30", "end": "18:45", "name": "Training", "rule": "Today's home workout", "point": "body" },
+      { "start": "19:00", "end": "23:30", "name": "Free", "rule": "People, games (rules apply)" },
+      { "start": "23:30", "end": "23:45", "name": "Check-in", "rule": "Score, apps, money, tomorrow's first task" },
+      { "start": "00:00", "end": "08:30", "name": "Lights out", "rule": "Phone outside the bed", "point": "discipline" }
+    ],
+    "saturday": [
+      { "start": "10:15", "end": "12:15", "name": "Deep work", "rule": "One block", "point": "dw1" },
+      { "start": "16:30", "end": "17:00", "name": "Mind", "rule": "30 min reading", "point": "mind" },
+      { "start": "17:30", "end": "18:45", "name": "Training", "rule": "Light + legs/core, catch-up", "point": "body" },
+      { "start": "20:00", "end": "20:30", "name": "Weekly review", "rule": "Totals vs targets, one fix", "point": "dw2" },
+      { "start": "23:30", "end": "23:45", "name": "Check-in", "rule": "Score for today" }
+    ],
+    "sunday": [
+      { "start": "10:00", "end": "22:00", "name": "Off", "rule": "One piece of art + 3 lines about it" }
+    ]
+  },
+  "deadlines": [],
+  "money": { "homeFixed": null, "fundPercent": 30, "fundBalance": 0, "monthlyExpenses": null }
+}

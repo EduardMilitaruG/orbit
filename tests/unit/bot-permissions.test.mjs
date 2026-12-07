@@ -72,6 +72,13 @@ describe('specific limits', () => {
     }
   });
 
+  it('only the Chief can log check-ins, scores and money; Culture can only log reading and Sunday art', () => {
+    const routineRules = (b) => allowed(b).filter((r) => r.includes('routine.mjs'));
+    expect(routineRules(byId.chief)).toEqual(['Bash(node {{TOOLS}}/routine.mjs:*)']);
+    expect(routineRules(byId.hobbies).sort()).toEqual(['Bash(node {{TOOLS}}/routine.mjs read:*)', 'Bash(node {{TOOLS}}/routine.mjs sunday:*)']);
+    for (const b of bots.filter((x) => !['chief', 'hobbies'].includes(x.id))) expect(routineRules(b), b.id).toEqual([]);
+  });
+
   it('the mail tool only ever issues GET requests to the Gmail messages API', () => {
     const src = readFileSync(join(REPO, 'tools', 'mail.mjs'), 'utf8');
     const methods = [...src.matchAll(/method:\s*'([A-Z]+)'/g)].map((m) => m[1]);

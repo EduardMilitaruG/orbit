@@ -1,6 +1,9 @@
 [
-  {"id":"jobhunter-morning","bot":"dossier","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"08:00","prompt":"Morning run: open drafts check, top 5 new jobs, and follow-ups due."},
-  {"id":"mentor-drill","bot":"mentor","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"08:20","prompt":"Write today's drill."},
-  {"id":"chief-brief","bot":"chief","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"08:50","prompt":"Morning brief."},
-  {"id":"mail-triage","bot":"mail","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"08:40","prompt":"Triage new email."}
+  {"id":"jobhunter-morning","bot":"dossier","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"09:45","prompt":"Morning run: drafts ready for Deep work 1 (IT first, then any-job), open drafts check, follow-ups due."},
+  {"id":"mentor-drill","bot":"mentor","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"09:50","prompt":"Write today's drill."},
+  {"id":"mail-triage","bot":"mail","days":["Monday","Tuesday","Wednesday","Thursday","Friday"],"at":"10:00","prompt":"Triage new email."},
+  {"id":"chief-brief","bot":"chief","days":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"at":"10:05","prompt":"Morning brief."},
+  {"id":"lookmax-daily","bot":"lookmax","days":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"at":"17:10","prompt":"Daily: today's session and the numbers to beat."},
+  {"id":"lookmax-saturday","bot":"lookmax","days":["Saturday"],"at":"19:30","prompt":"Saturday body check."},
+  {"id":"chief-review","bot":"chief","days":["Saturday"],"at":"20:00","prompt":"Weekly review."}
 ]

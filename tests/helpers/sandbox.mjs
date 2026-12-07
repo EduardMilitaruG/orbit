@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 
 export const REPO = resolve(import.meta.dirname, '..', '..');
-const COPY = ['server.js', 'lib', 'tools', 'public', 'scheduler', 'bots.example.json', 'package.json'];
+const COPY = ['server.js', 'lib', 'tools', 'public', 'scheduler', 'bots.example.json', 'routine.example.json', 'package.json'];
 
 export function makeSandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'orbit-test-'));

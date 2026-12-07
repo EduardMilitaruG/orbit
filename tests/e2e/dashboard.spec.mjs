@@ -36,10 +36,10 @@ test('tool work is folded into one line that expands', async ({ page }) => {
 
 test('the avatar shows working, then a done check, then idle', async ({ page }) => {
   await page.goto('/');
-  await sidebarRow(page, 'Hobbies').click();
+  await sidebarRow(page, 'Culture').click();
   await page.locator('#input').fill('SLOW: a long think');
   await page.locator('#send').click();
-  const avatar = sidebarRow(page, 'Hobbies').locator('svg.m');
+  const avatar = sidebarRow(page, 'Culture').locator('svg.m');
   await expect(avatar).toHaveClass(/st-working/);
   await expect(avatar).toHaveClass(/st-done/, { timeout: 8000 });
   await expect(avatar).toHaveClass(/st-idle/, { timeout: 5000 });
@@ -122,4 +122,26 @@ test('the home composer sends to the chosen agent', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.locator('.head .title')).toHaveText('Assistant');
   await expect(page.locator('.answer .body').last()).toHaveText('echo: Hello from home');
+});
+
+test('the evening check-in logs the score and shows it on Today', async ({ page }) => {
+  await page.goto('/');
+  const day = new Date().getDay();
+  test.skip(day === 0 || (day === 1 && new Date().getHours() < 4), 'Sunday is off: no check-in form');
+  const ck = page.locator('#checkin');
+  await expect(ck.locator('h2')).toContainText('Check-in');
+  for (const k of ['dw1', 'body', 'mind']) await ck.locator(`label.switch:has([data-pt="${k}"])`).click();
+  await expect(page.locator('#ckScore')).toHaveText('3/5');
+  await page.locator('#ckIt').fill('2');
+  await page.locator('#ckSave').click();
+  await expect(page.locator('#toast')).toContainText("tomorrow's first task"); // required field
+  await page.locator('#ckFirst').fill('Apply to GMV first');
+  await page.locator('#ckSave').click();
+  await expect(ck.locator('h2')).toContainText('Checked in');
+  await expect(ck.locator('.ck-score')).toHaveText('3/5');
+  await expect(ck).toContainText('Apply to GMV first');
+  await ck.getByRole('button', { name: 'Edit' }).click();
+  await ck.locator('label.switch:has([data-pt="dw2"])').click();
+  await page.locator('#ckSave').click();
+  await expect(ck.locator('.ck-score')).toHaveText('4/5');
 });

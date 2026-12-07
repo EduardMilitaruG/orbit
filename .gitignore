@@ -7,6 +7,8 @@ config.json
 SYSTEM.md
 docs/WORKFLOW.md
 docs/server-plan.md
+CLAUDE.local.md
+design/
 
 # Runtime markers and generated files
 scheduler/NOSLEEP
